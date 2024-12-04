@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { changePassword } from "../../store/password/passwordSlice";
 
 const ResetPasswordForm = () => {
+
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const access_token = useSelector((store) => store.auth.access_token);
@@ -46,7 +47,6 @@ const ResetPasswordForm = () => {
 
  
   return (
-    <div className="change-pass-form">
       <div>
         <Form
           form={form}
@@ -109,7 +109,6 @@ const ResetPasswordForm = () => {
           </Form.Item>
         </Form>
       </div>
-    </div>
   );
 };
 
