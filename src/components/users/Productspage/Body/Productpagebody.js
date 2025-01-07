@@ -22,6 +22,7 @@ const Productpagebody = () => {
   const [hoveredColor, setHoveredColor] = useState(null);
   const [filter, setFilter] = useState(false);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  
 
   const dispatch = useDispatch();
 
@@ -48,6 +49,7 @@ const Productpagebody = () => {
     console.log("selected color ", color);
     setSelectedColor(color);
   };
+
   useEffect(() => {
     console.log("selectedColor", selectedColor);
     if (selectedColor != null) {
