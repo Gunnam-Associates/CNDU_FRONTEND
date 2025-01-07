@@ -49,6 +49,7 @@ const Productpagebody = () => {
     console.log("selected color ", color);
     setSelectedColor(color);
   };
+
   useEffect(() => {
     console.log("selectedColor", selectedColor);
     if (selectedColor != null) {
