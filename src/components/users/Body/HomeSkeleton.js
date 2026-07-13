@@ -1,11 +1,11 @@
 import React from "react";
 import "./HomeSkeleton.css";
 
-const HomeSkeleton = () => {
+const HomeSkeleton = ({ showBanner = true }) => {
   return (
     <div className="home-skeleton-container">
       {/* Banner Placeholder */}
-      <div className="skeleton-base skeleton-banner"></div>
+      {showBanner && <div className="skeleton-base skeleton-banner"></div>}
 
       {/* Section 2 (New Arrivals) Placeholder */}
       <div style={{ marginTop: "20px" }}>

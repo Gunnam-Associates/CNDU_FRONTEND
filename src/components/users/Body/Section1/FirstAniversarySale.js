@@ -40,35 +40,27 @@ export default function FirstAniversarySale({ where }) {
       {where === "banner" && (
         <>
           <div className="sale-banner">
-            <picture>
-              {/* 🚀 Mobile Optimization: Load the new .webp version for instant paint! */}
-              <source
-                media="(max-width: 767px)"
-                srcSet={isBetween ? AshadamSale : MOBILE_BANNER_WEBP}
-                type={isBetween ? "image/jpeg" : "image/webp"}
-              />
-              {/* Fallback mobile source if webp is somehow unsupported */}
-              <source
-                media="(max-width: 767px)"
-                srcSet={mobileBannerSrc}
-              />
-              <img
-                src={isBetween ? AshadamSale : BANNER_WEBP}
-                onError={(e) => {
-                  // 🛡️ CRITICAL FALLBACK: If webp is missing, instantly switch back to JPEG
-                  if (!e.target.dataset.fallbackApplied) {
-                    e.target.src = BANNER_FALLBACK;
-                    e.target.dataset.fallbackApplied = true;
+            <img
+              src={isBetween ? AshadamSale : BANNER_WEBP}
+              srcSet={isBetween ? undefined : `${MOBILE_BANNER_WEBP} 600w, ${BANNER_WEBP} 1200w`}
+              sizes={isBetween ? undefined : "(max-width: 767px) 600px, 1200px"}
+              onError={(e) => {
+                // 🛡️ CRITICAL FALLBACK: If webp is missing, instantly switch back to JPEG
+                if (!e.target.dataset.fallbackApplied) {
+                  e.target.src = isBetween ? AshadamSale : BANNER_FALLBACK;
+                  if (!isBetween) {
+                    e.target.srcset = `${MOBILE_BANNER_FALLBACK} 600w, ${BANNER_FALLBACK} 1200w`;
                   }
-                }}
-                alt="CNDU Fabrics — Shop sarees and fabrics"
-                className="sale-banner__image"
-                fetchpriority="high"
-                width="1200"
-                height="400"
-                loading="eager"
-              />
-            </picture>
+                  e.target.dataset.fallbackApplied = true;
+                }
+              }}
+              alt="CNDU Fabrics — Shop sarees and fabrics"
+              className="sale-banner__image"
+              fetchpriority="high"
+              width="1200"
+              height="400"
+              loading="eager"
+            />
             {isBetween && (
               <button className="sale-banner__cta">SHOP NOW</button>
             )}

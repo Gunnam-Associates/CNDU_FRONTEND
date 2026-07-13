@@ -47,27 +47,29 @@ const Body = () => {
 			.catch((error) => console.error("Error fetching data:", error));
 	}, [apiurl]);
 
-	// Show unified full-page skeleton while loading
-	if (!newProducts) {
-		return <HomeSkeleton />;
-	}
-
 	return (
 		<div className="main-home-body">
 			<Section1 where="banner" />
-			{/* Section 2 is visible immediately — no lazy loading */}
-			<Section2 newProducts={newProducts} />
 
-			{/* Sections 3-5 load in the background */}
-			<Suspense fallback={<SectionLoader />}>
-				<Section3 />
-			</Suspense>
-			<Suspense fallback={<SectionLoader />}>
-				<Section4 />
-			</Suspense>
-			<Suspense fallback={<SectionLoader />}>
-				<Section5 />
-			</Suspense>
+			{!newProducts ? (
+				<HomeSkeleton showBanner={false} />
+			) : (
+				<>
+					{/* Section 2 is visible immediately — no lazy loading */}
+					<Section2 newProducts={newProducts} />
+
+					{/* Sections 3-5 load in the background */}
+					<Suspense fallback={<SectionLoader />}>
+						<Section3 />
+					</Suspense>
+					<Suspense fallback={<SectionLoader />}>
+						<Section4 />
+					</Suspense>
+					<Suspense fallback={<SectionLoader />}>
+						<Section5 />
+					</Suspense>
+				</>
+			)}
 		</div>
 	);
 };

@@ -75,14 +75,16 @@
   .sale-banner__cta {
     position: absolute;
     left: 50%;
-    bottom: 10%; /* Adjust this percentage to perfectly align vertically */
+    bottom: 10%;
+    /* Adjust this percentage to perfectly align vertically */
     transform: translateX(-50%);
 
     /* Using vw ensures the button scales exactly linearly with the banner image */
-    font-size: 1.1vw; 
+    font-size: 1.1vw;
     padding: 0.6vw 1.8vw;
     font-weight: 600;
-    white-space: nowrap; /* Prevents text wrapping from changing button shape */
+    white-space: nowrap;
+    /* Prevents text wrapping from changing button shape */
 
     background-color: #FFB6C1;
     color: black;
