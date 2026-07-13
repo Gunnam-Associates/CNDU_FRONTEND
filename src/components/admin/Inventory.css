@@ -20,8 +20,19 @@
 	gap: 20px;
 }
 
-.inventory-search {
+.inventory-search-filter-container {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
 	margin-bottom: 20px;
+	flex-wrap: wrap;
+}
+
+.inventory-search {
+	flex: 1;
+	min-width: 250px;
+	margin-bottom: 0 !important;
 }
 
 .inventory-search-bar .ant-input-outlined {
@@ -34,6 +45,33 @@
 	color: #fff !important;
 	font-weight: 700 !important;
 	background-color: var(--color-primary);
+}
+
+.inventory-stock-filter {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.inventory-stock-filter-label {
+	font-weight: 600;
+	font-size: 14px;
+	color: #333;
+	white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+	.inventory-search-filter-container {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.inventory-stock-filter {
+		width: 100%;
+		justify-content: space-between;
+	}
+	.inventory-stock-select {
+		flex: 1;
+	}
 }
 
 .inventory-grid {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Layout, Checkbox, Input, Pagination } from "antd";
+import { Layout, Checkbox, Input, Pagination, Select } from "antd";
 import { Link, useSearchParams } from "react-router-dom";
 import Main from "./AdminLayout/AdminLayout";
 import "./Inventory.css";
@@ -20,6 +20,7 @@ const Inventory = () => {
   const cats = searchParams.get("cat") || "";
   const subcats = searchParams.get("subcat") || "";
   const search = searchParams.get("search") || "";
+  const stock = searchParams.get("stock") || "all";
 
   /* =========================
      UI STATE (ONLY UI)
@@ -74,7 +75,7 @@ const Inventory = () => {
     fetch(
       `${apiurl}/admin-products/?page=${currentPage}&search=${encodeURIComponent(
         search
-      )}&cat=${cats}&subcat=${subcats}`,
+      )}&cat=${cats}&subcat=${subcats}&stock=${stock}`,
       {
         headers: {
           Authorization: `Bearer ${access_token}`,
@@ -91,7 +92,7 @@ const Inventory = () => {
         setError(err);
         setLoading(false);
       });
-  }, [apiurl, access_token, currentPage, cats, subcats, search]);
+  }, [apiurl, access_token, currentPage, cats, subcats, search, stock]);
 
   /* =========================
      HANDLERS (URL ONLY)
@@ -115,7 +116,7 @@ const Inventory = () => {
     params.set("subcat", sub);
     params.delete("page"); // 🔥 force reset to page 1
     setSearchParams(params);
-    
+
   };
 
   const handleSubFilterChange = (checkedValues) => {
@@ -128,6 +129,13 @@ const Inventory = () => {
   const handleSearch = (value) => {
     updateSearchParams({
       search: value,
+      page: 1,
+    });
+  };
+
+  const handleStockChange = (value) => {
+    updateSearchParams({
+      stock: value,
       page: 1,
     });
   };
@@ -222,16 +230,32 @@ const Inventory = () => {
         </div>
 
         <div className="inventory-content">
-          <div className="inventory-search">
-            <Search
-              placeholder="Search products..."
-              allowClear
-              onSearch={handleSearch}
-              onChange={(e) => setSearchInput(e.target.value)}
-              value={searchInput}
-              enterButton
-              className="inventory-search-bar"
-            />
+          <div className="inventory-search-filter-container">
+            <div className="inventory-search">
+              <Search
+                placeholder="Search products..."
+                allowClear
+                onSearch={handleSearch}
+                onChange={(e) => setSearchInput(e.target.value)}
+                value={searchInput}
+                enterButton
+                className="inventory-search-bar"
+              />
+            </div>
+            <div className="inventory-stock-filter">
+              <span className="inventory-stock-filter-label">Stock Status:</span>
+              <Select
+                value={stock}
+                onChange={handleStockChange}
+                style={{ width: 220 }}
+                size="large"
+                className="inventory-stock-select"
+              >
+                <Select.Option value="all">All Products</Select.Option>
+                <Select.Option value="zero_any">Zero Qty (Any Variant)</Select.Option>
+                <Select.Option value="zero_all">Zero Qty (All Variants)</Select.Option>
+              </Select>
+            </div>
           </div>
 
           {/* 🔥 ORIGINAL PRODUCT CARD UI – UNTOUCHED */}
@@ -245,9 +269,8 @@ const Inventory = () => {
               return (
                 <div key={product.id} className="inventory-card">
                   <Link
-                    to={`/inventory/product/${
-                      product.id
-                    }?${searchParams.toString()}`}
+                    to={`/inventory/product/${product.id
+                      }?${searchParams.toString()}`}
                   >
                     <div className="inventory-card-content">
                       <img

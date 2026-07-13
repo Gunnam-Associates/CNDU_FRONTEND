@@ -8,8 +8,13 @@
 }
 
 @keyframes skeleton-shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
+  0% {
+    background-position: -1000px 0;
+  }
+
+  100% {
+    background-position: 1000px 0;
+  }
 }
 
 .skeleton-base {
@@ -51,9 +56,11 @@
   .skeleton-banner {
     height: 30vh;
   }
+
   .skeleton-cards-row {
     gap: 20px;
   }
+
   .skeleton-card {
     width: 100%;
     max-width: 350px;
