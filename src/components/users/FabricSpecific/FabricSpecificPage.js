@@ -5,7 +5,7 @@ import productpageBanner from "./images/productpageBanner.png";
 import uparrow from "./images/uparrow.svg";
 import downarrow from "./images/uparrow.svg";
 import { Link } from "react-router-dom";
-import { Breadcrumb, Rate, Button, message, Slider, Card, Pagination } from "antd";
+import { Breadcrumb, Rate, Button, message, Slider, Card, Pagination, Modal } from "antd";
 import { ShoppingCart } from "lucide-react";
 import secureicon from "./images/SecurepaymentIcon.svg";
 import Heading from "../Heading/Heading";
@@ -13,6 +13,7 @@ import { addCartItem, fetchCartItems } from "../../../store/cartSlice";
 import sizefit from "../Specificproductpage/images/sizefit.svg";
 import shipping from "../Specificproductpage/images/shipping.svg";
 import returns from "../Specificproductpage/images/returns.svg";
+import sizeChartImg from "../../../images/IMG_1333.PNG";
 import { HeartOutlined, HeartFilled } from "@ant-design/icons";
 import "./FabricSpecificPage.css";
 import {
@@ -54,6 +55,7 @@ const FabricSpecificPage = () => {
   const [colorStock, setColorStock] = useState(null);
   const [isColorPrebook, setIsColorPrebook] = useState(false);
   const [colorPrebookStock, setPrebookStock] = useState(false);
+  const [isSizeChartVisible, setIsSizeChartVisible] = useState(false);
 
   const { apiurl, access_token, userRole } = useSelector((state) => state.auth);
   const { addCartItemloading, addCartItemerror } = useSelector(
@@ -558,6 +560,20 @@ const FabricSpecificPage = () => {
                 ></div>
               ))}
           </div>
+          <div style={{ marginTop: "12px", marginBottom: "15px" }}>
+            <span
+              onClick={() => setIsSizeChartVisible(true)}
+              style={{
+                color: "#F24C88",
+                textDecoration: "underline",
+                cursor: "pointer",
+                fontWeight: "500",
+                fontSize: "15px",
+              }}
+            >
+              Size Chart
+            </span>
+          </div>
           <div className="estimated-delivery-container">
             <h3>
               <strong>Estimated Delivery :</strong>
@@ -823,6 +839,45 @@ const FabricSpecificPage = () => {
           />
         </div>
       </div>
+      <Modal
+        title={
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginRight: "35px" }}>
+            <span>Size Chart</span>
+            <Button
+              type="primary"
+              style={{ backgroundColor: "#F24C88", borderColor: "#F24C88" }}
+              onClick={() => {
+                const link = document.createElement("a");
+                link.href = sizeChartImg;
+                link.download = "size_chart.png";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }}
+            >
+              Download
+            </Button>
+          </div>
+        }
+        open={isSizeChartVisible}
+        onCancel={() => setIsSizeChartVisible(false)}
+        footer={null}
+        width={800}
+        centered
+        destroyOnClose
+      >
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "10px" }}>
+          <img
+            src={sizeChartImg}
+            alt="Size Chart"
+            style={{
+              maxWidth: "100%",
+              maxHeight: "75vh",
+              objectFit: "contain",
+            }}
+          />
+        </div>
+      </Modal>
     </div>
   );
 };
