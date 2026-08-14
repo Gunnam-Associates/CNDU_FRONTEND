@@ -56,6 +56,12 @@ const ReturnPolicy = () => {
               </p>
               <p>
               <strong>
+              Replacement & Exchange Delivery – 
+              </strong>
+              Replacement or exchanged products (only for damaged products) will be delivered within 6-7 days.
+              </p>
+              <p>
+              <strong>
               Customer Support Assistance –
               </strong>
               To request a return or replacement, please contact our support team for further guidance.
