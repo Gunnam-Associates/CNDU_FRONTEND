@@ -32,40 +32,40 @@ const ReturnPolicy = () => {
             </p>
             <p>
               <strong>
-              No Returns on Ready-Made Products – 
+                No Returns on Ready-Made Products –
               </strong>
               Sarees, blouses, and dresses are not eligible for returns. Only fabrics can be considered for return or replacement.
             </p>
             <p>
               <strong>
-              Replacement for Manufacturing Defects –  
+                Replacement for Manufacturing Defects –
               </strong>
               We accept replacements for fabrics only if they have a manufacturing defect.
             </p>
             <p>
               <strong>
-              Return Request Timeline – 
+                Return Request Timeline –
               </strong>
               Customers must initiate a return request within 2 days of receiving the order.
-              </p>
-              <p>
+            </p>
+            <p>
               <strong>
-              Proof of Damage Required – 
+                Proof of Damage Required –
               </strong>
               A proper unboxing video of the package is mandatory as evidence for any damage claims.
-              </p>
-              <p>
+            </p>
+            {/* <p>
               <strong>
               Replacement & Exchange Delivery – 
               </strong>
               Replacement or exchanged products (only for damaged products) will be delivered within 6-7 days.
-              </p>
-              <p>
+              </p> */}
+            <p>
               <strong>
-              Customer Support Assistance –
+                Customer Support Assistance –
               </strong>
               To request a return or replacement, please contact our support team for further guidance.
-              </p>
+            </p>
           </section>
 
           <section>
