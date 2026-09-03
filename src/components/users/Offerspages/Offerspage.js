@@ -403,7 +403,9 @@ const Offerspage = () => {
               const firstPrice = product.product_colors?.[0]?.price;
               const firstdiscount = product.product_colors?.[0]?.discount_price;
               const firstColorQuantity =
-                product.product_colors?.[0]?.stock_quantity;
+                    product.product_colors?.[0]?.stock_quantity;
+                  const totalStockQuantity =
+                    product.product_colors?.reduce((total, color) => total + (parseFloat(color.stock_quantity) || 0), 0) || 0;
               const otherColorsExist =
                 product.product_colors?.length > 1 ? true : false;
 
@@ -487,28 +489,28 @@ const Offerspage = () => {
                           }
                           description={
                             <div className="prod-desc">
-                              {firstColorQuantity > 0 ? (
+                              {totalStockQuantity > 0 ? (
                                 <div>In stock</div>
-                              ) : otherColorsExist ? (
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      color: "orange",
-                                      fontWeight: "bolder",
-                                    }}
-                                  >
-                                    Color Out of Stock
-                                  </div>
-                                  <div style={{ color: " #28a745" }}>
-                                    Check Other Colors
-                                  </div>
-                                </div>
-                              ) : (
+                              ) : /* otherColorsExist ? (
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        flexDirection: "column",
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          color: "orange",
+                                          fontWeight: "bolder",
+                                        }}
+                                      >
+                                        Color Out of Stock
+                                      </div>
+                                      <div style={{ color: " #28a745" }}>
+                                        Check Other Colors
+                                      </div>
+                                    </div>
+                                  ) : */ (
                                 <div
                                   style={{
                                     display: "flex",

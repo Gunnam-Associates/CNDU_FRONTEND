@@ -306,6 +306,8 @@ const Fabricspage = () => {
 
                   const firstColorQuantity =
                     product.product_colors?.[0]?.stock_quantity;
+                  const totalStockQuantity =
+                    product.product_colors?.reduce((total, color) => total + (parseFloat(color.stock_quantity) || 0), 0) || 0;
                   const otherColorsExist =
                     product.product_colors?.length > 1 ? true : false;
 
@@ -392,9 +394,9 @@ const Fabricspage = () => {
                               }
                               description={
                                 <div className="prod-desc">
-                                  {firstColorQuantity > 0 ? (
+                                  {totalStockQuantity > 0 ? (
                                     <div>In stock</div>
-                                  ) : otherColorsExist ? (
+                                  ) : /* otherColorsExist ? (
                                     <div
                                       style={{
                                         display: "flex",
@@ -413,7 +415,7 @@ const Fabricspage = () => {
                                         Check Other Colors
                                       </div>
                                     </div>
-                                  ) : (
+                                  ) : */ (
                                     <div
                                       style={{
                                         display: "flex",
