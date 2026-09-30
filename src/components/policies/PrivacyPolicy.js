@@ -347,7 +347,7 @@ const PrivacyPolicy = () => {
 								By visiting this page on our website:{" "}
 								<a href="https://cndu.in/contact">https://cndu.in/contact</a>
 							</li>
-							<li>By phone number: +91 630 223 5656</li>
+							<li>By phone number: +91 9347518570</li>
 							<li>
 								By mail: Plot No. 48, 3rd Floor, Malla Reddy Nagar,
 								Gajularamaram, Hyderabad-500055, Telangana, India

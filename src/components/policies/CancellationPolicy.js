@@ -40,7 +40,7 @@ const CancellationPolicy = () => {
               </a>
             </li>
             <li>
-              By phone number: <a href="tel:+913002235656">+91 630 223 5656</a>
+              By phone number: <a href="tel:+919347518570">+91 9347518570</a>
             </li>
             <li>
               By mail: CNDU Fabrics, Plot No. 48, 3rd Floor, Malla Reddy Nagar,
@@ -399,7 +399,7 @@ const CancellationPolicy = () => {
 								By visiting this page on our website:{" "}
 								<a href="https://cndu.in/contact">https://cndu.in/contact</a>
 							</li>
-							<li>By phone number: +91 630 223 5656</li>
+							<li>By phone number: +91 9347518570</li>
 							<li>
 								By mail: Plot No. 48, 3rd Floor, Malla Reddy Nagar,
 								Gajularamaram, Hyderabad-500055, Telangana, India

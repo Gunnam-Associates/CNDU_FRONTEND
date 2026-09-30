@@ -106,7 +106,7 @@ const Footer = () => {
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="">9392372736</Link>
+								<Link to="">9347518570</Link>
 							</span>
 						</div>
 						<div className="logo-text-container">
