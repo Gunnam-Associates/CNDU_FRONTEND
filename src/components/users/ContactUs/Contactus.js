@@ -93,7 +93,7 @@ const Contactus = () => {
               <h3>Drop us a line</h3>
               <p>
                 Write to us if you have any difficulties in working with the
-                service.
+                service. <br /><br />
               </p>
               <Button type="primary" block>
                 <a
@@ -109,14 +109,15 @@ const Contactus = () => {
               <h3>Call us</h3>
               <p>
                 We're here to help with all your needs and questions about the
-                Finder services.
+                Finder services. <br />
+                <strong>Call Timings:</strong> 10:30 AM - 8:00 PM
               </p>
               <Button type="primary" block>
                 <a
-                  href="tel:+916302235656"
+                  href="tel:+919347518570"
                   style={{ color: "white", textDecoration: "none" }}
                 >
-                  +91 6302235656
+                  +91 9347518570
                 </a>
               </Button>
             </div>

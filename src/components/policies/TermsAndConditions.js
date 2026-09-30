@@ -265,7 +265,7 @@ const TermsAndConditions = () => {
 								By visiting this page on our website:{" "}
 								<a href="https://cndu.in/contact">https://cndu.in/contact</a>
 							</li>
-							<li>By phone number: +91 630 223 5656</li>
+							<li>By phone number: +91 9347518570</li>
 							<li>
 								By Visiting: Gajularamaram Road, Prakasham Panthulu Nagar,
 								Hyderabad, Telangana 500019
