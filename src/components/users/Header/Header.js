@@ -233,6 +233,7 @@ const Header = () => {
       /> */}
       <img
         src={mobilebtn}
+        alt="Open menu"
         className="mobile-menu-button"
         onClick={() => setIsDrawerOpen(true)}
       ></img>
