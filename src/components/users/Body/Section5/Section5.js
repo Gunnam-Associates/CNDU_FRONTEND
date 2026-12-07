@@ -51,7 +51,7 @@ const Section5 = () => {
 									<button
 										onClick={() => toggleQuestion(index)}
 										className="toggle-button">
-										{expandedQuestions[index] ? <img src={plusandcross} style={{rotate:"45deg"}}/> :<img src={plusandcross}/>}
+										{expandedQuestions[index] ? <img src={plusandcross} alt="Collapse answer" style={{rotate:"45deg"}}/> :<img src={plusandcross} alt="Expand answer"/>}
 									</button>
 								</div>
 								{expandedQuestions[index] && (
