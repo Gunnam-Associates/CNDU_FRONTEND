@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import AshadamSale from "../bannerimages/ashadamsale2026.jpg";
+import YearEndSale from "../bannerimages/yearendsale2026.jpg";
 import { useNavigate } from "react-router-dom";
 
 // bannerimage.jpeg is served from /public directly as fallback
@@ -10,13 +10,20 @@ const MOBILE_BANNER_WEBP = "/bannerimage_mobile.webp";
 const MOBILE_BANNER_FALLBACK = "/bannerimage_mobile.jpeg";
 
 export default function FirstAniversarySale({ where }) {
-  const today = new Date();
+  const [today, setToday] = useState(new Date());
   const navigate = useNavigate();
   const { apiurl } = useSelector((store) => store.auth);
 
-  // The sale runs from June 20, 2026 (00:00:00) to June 30, 2026 (23:59:59).
-  const startDate = new Date(2026, 5, 20, 0, 0, 0); // Month is 0-indexed, so 5 is June
-  const endDate = new Date(2026, 5, 30, 23, 59, 59); // Month is 0-indexed, so 5 is June
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setToday(new Date());
+    }, 15 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // The sale runs from Dec 25, 2026 (12:00:00 AM) to Dec 30, 2026 (11:59:59 PM).
+  const startDate = new Date(2026, 11, 25, 0, 0, 0); // Month is 0-indexed, so 11 is December
+  const endDate = new Date(2026, 11, 30, 23, 59, 59);
   const isBetween = today >= startDate && today <= endDate;
 
   // Use optimization service if available, else fallback
@@ -29,10 +36,10 @@ export default function FirstAniversarySale({ where }) {
   };
 
   const bannerSrc = isBetween
-    ? AshadamSale
+    ? YearEndSale
     : getOptimizedUrl("bannerimage.jpeg", 1200);
-  const mobileBannerSrc = isBetween 
-    ? AshadamSale 
+  const mobileBannerSrc = isBetween
+    ? YearEndSale
     : getOptimizedUrl("bannerimage_mobile.jpeg", 600);
 
   return (
@@ -41,13 +48,13 @@ export default function FirstAniversarySale({ where }) {
         <>
           <div className="sale-banner">
             <img
-              src={isBetween ? AshadamSale : BANNER_WEBP}
+              src={isBetween ? YearEndSale : BANNER_WEBP}
               srcSet={isBetween ? undefined : `${MOBILE_BANNER_WEBP} 600w, ${BANNER_WEBP} 1200w`}
               sizes={isBetween ? undefined : "(max-width: 767px) 600px, 1200px"}
               onError={(e) => {
                 // 🛡️ CRITICAL FALLBACK: If webp is missing, instantly switch back to JPEG
                 if (!e.target.dataset.fallbackApplied) {
-                  e.target.src = isBetween ? AshadamSale : BANNER_FALLBACK;
+                  e.target.src = isBetween ? YearEndSale : BANNER_FALLBACK;
                   if (!isBetween) {
                     e.target.srcset = `${MOBILE_BANNER_FALLBACK} 600w, ${BANNER_FALLBACK} 1200w`;
                   }
@@ -57,8 +64,8 @@ export default function FirstAniversarySale({ where }) {
               alt="CNDU Fabrics — Shop sarees and fabrics"
               className="sale-banner__image"
               fetchpriority="high"
-              width="1200"
-              height="400"
+              width={isBetween ? undefined : "1200"}
+              height={isBetween ? undefined : "400"}
               loading="eager"
             />
             {isBetween && (
