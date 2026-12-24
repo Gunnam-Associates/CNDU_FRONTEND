@@ -59,45 +59,52 @@
   }
 
   /* ===== SALE BANNER ===== */
+}
 
-  .sale-banner {
-    position: relative;
-    width: 100%;
-  }
+.section1 .sale-banner {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+}
 
-  .sale-banner__image {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
+.section1 .sale-banner__image {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 92vh;
+  object-fit: contain;
+  display: block;
+}
 
-  /* ✅ FIXED RESPONSIVE CTA */
-  .sale-banner__cta {
-    position: absolute;
-    left: 50%;
-    bottom: 10%;
-    /* Adjust this percentage to perfectly align vertically */
-    transform: translateX(-50%);
+/* ✅ FIXED RESPONSIVE CTA */
+.section1 .sale-banner__cta {
+  position: absolute;
+  left: 56%;
+  bottom: 3%;
+  transform: translateX(-50%);
 
-    /* Using vw ensures the button scales exactly linearly with the banner image */
-    font-size: 1.1vw;
-    padding: 0.6vw 1.8vw;
-    font-weight: 600;
-    white-space: nowrap;
-    /* Prevents text wrapping from changing button shape */
+  /* Using vw ensures the button scales exactly linearly with the banner image */
+  font-size: 0.85vw;
+  padding: 0.45vw 1.5vw;
+  font-weight: 500;
+  white-space: nowrap;
+  /* Prevents text wrapping from changing button shape */
 
-    background-color: #FFB6C1;
-    color: black;
-    border: 0.15vw solid #FFB6C1;
-    border-radius: 0.5vw;
-    cursor: pointer;
+  background-color: #FFB6C1;
+  color: black;
+  border: 0.15vw solid #FFB6C1;
+  border-radius: 0.5vw;
+  cursor: pointer;
 
-    transition: transform 0.2s ease;
-  }
+  transition: transform 0.2s ease;
+}
 
-  .sale-banner__cta:hover {
-    transform: translateX(-50%) scale(1.02);
-  }
+.section1 .sale-banner__cta:hover {
+  transform: translateX(-50%) scale(1.02);
 }
 
 /* ===== HOME BANNER (UNCHANGED) ===== */
@@ -206,7 +213,11 @@
 
     .sale-banner__cta {
       /* Scale down to counteract browser minimum font-size limits on mobile */
+      font-size: 8px;
+      padding: 0.8vw 4vw;
+      min-width: 110px;
       transform: translateX(-50%) scale(0.8);
+      transform-origin: bottom center;
     }
   }
 
@@ -219,7 +230,11 @@
 
 
     .sale-banner__cta {
+      font-size: 8px;
+      padding: 1vw 5vw;
+      min-width: 120px;
       transform: translateX(-50%) scale(0.65);
+      transform-origin: bottom center;
     }
 
     /* Optional: prevent hover zoom on mobile */
