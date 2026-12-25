@@ -73,13 +73,13 @@
 .wish-grid .ant-btn { margin-top: auto; }
 
 /* address */
-.user_address_list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.user_address_item { display: flex; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #e9e2e4; border-radius: 12px; }
-.user_address_details { min-width: 0; overflow-wrap: anywhere; }
-.user_address_details p { margin: 0 0 4px; font-size: 14px; color: #221b1e; }
-.user_address_actions { display: flex; flex-direction: column; gap: 6px; }
-.user_address_empty { color: #6e6267; }
-.profile-content .user_address_add_button { margin-top: 16px; height: 42px; font-weight: 600; }
+.profile-content .user_address_list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.user_address_item { display: flex; flex-direction: column; padding: 16px; border: 1px solid #e9e2e4; border-radius: 12px; overflow-wrap: anywhere; }
+.user_address_item p { margin: 0 0 4px; font-size: 14px; color: #221b1e; }
+.user_address_actions { display: flex; gap: 18px; margin-top: auto; padding-top: 6px; border-top: 1px solid #e9e2e4; }
+.user_address_actions button { padding: 6px 0 0; border: 0; background: none; font-size: 13px; font-weight: 700; color: #c2255c; cursor: pointer; }
+.user_address_add { width: 100%; height: 100%; min-height: 150px; border: 2px dashed #e3b6c7; border-radius: 12px; background: none; font-size: 14px; font-weight: 700; color: #c2255c; cursor: pointer; }
+.user_address_add:hover { background: #fbeef3; }
 
 /* account, password, log out */
 .account-tab,
@@ -89,9 +89,13 @@
 .profile .ant-input,
 .profile .ant-input-affix-wrapper { border-radius: 8px; min-height: 42px; }
 .profile .ant-input-affix-wrapper .ant-input { min-height: 0; }
-.account-tab .ant-input[readonly] { background: #faf8f9; }
+.account-card { padding: 28px 16px; border-radius: 12px; background: #fbeef3; text-align: center; overflow-wrap: anywhere; }
+.account-avatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 50%; background: #c2255c; color: #fff; font-family: "Fraunces", Georgia, serif; font-size: 30px; }
+.profile-content .account-card h2 { margin: 0 0 4px; }
+.account-card p { margin: 0 0 2px; color: #221b1e; }
+.profile-content .account-card .ant-btn { margin-top: 16px; height: 42px; font-weight: 600; }
+.profile-content .pass-note { margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; background: #fbeef3; color: #221b1e; }
 .profile .login-submit-btn { margin-top: 0; height: 44px; font-size: 16px; }
-.action-buttons { display: flex; justify-content: flex-end; }
 .logout_div .ant-result { padding: 24px 0; }
 
 @media (max-width: 768px) {
@@ -104,7 +108,7 @@
   .profile-counts span { font-size: 11px; }
   .profile-content { padding-top: 20px; }
   .profile-content .wish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .user_address_list { grid-template-columns: 1fr; }
+  .profile-content .user_address_list { grid-template-columns: 1fr; }
   .order-card { gap: 12px; padding: 12px; }
   .order-card > img,
   .order-nophoto { width: 64px; height: 80px; }

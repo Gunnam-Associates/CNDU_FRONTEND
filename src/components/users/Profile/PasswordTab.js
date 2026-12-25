@@ -32,7 +32,7 @@ const PasswordTab = () => {
 
       if (response.error) {
         // Handle error from the API
-        message.error(response.error.message || "Failed to change password");
+        message.error(response.payload || "Failed to change password");
       } else {
         message.success("Password changed successfully!");
         // navigate("/success"); // or wherever you want to navigate
@@ -53,6 +53,7 @@ const PasswordTab = () => {
     <>
     <div className="change-pass-form">
     <h2>Change password</h2>
+    <p className="pass-note">We email you whenever your password is changed.</p>
 
       <div>
         <Form
@@ -109,9 +110,10 @@ const PasswordTab = () => {
               type="primary"
               htmlType="submit"
               className="login-submit-btn"
+              block
               loading={loading}
             >
-              Submit
+              Change password
             </Button>
           </Form.Item>
         </Form>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Form, Button, Popconfirm, message } from "antd";
+import { Form, Popconfirm, message } from "antd";
 import AddressModal from "../AddressModal/AddressModal";
 import {
   addUserAddress,
@@ -9,7 +9,6 @@ import {
 } from "../../../store/userAdressSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { EditOutlined, DeleteOutlined } from "@ant-design/icons"; // Importing icons
 
 const Address = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -81,53 +80,47 @@ const Address = () => {
   return (
     <div className="user_address_container">
       <h2>My addresses</h2>
-      {addresses?.data && addresses.data.length > 0 ? (
-        <div className="user_address_list">
-          {addresses.data.map((item) => (
-            <div className="user_address_item" key={item.id}>
-              <div className="user_address_details">
-                <p>
-                  <strong>Address:</strong> {item.address}
-                </p>
-                <p>
-                  <strong>City:</strong> {item.city}
-                </p>
-                <p>
-                  <strong>State:</strong> {item.state}
-                </p>
-                <p>
-                  <strong>Pincode:</strong> {item.pincode}
-                </p>
-                {item?.phone_no ? (
-                  <p>
-                    <strong>Number:</strong> {item?.phone_no}
-                  </p>
-                ) : (
-                  ""
-                )}
-              </div>
-              <div className="user_address_actions">
-                <Button
-                  type="link"
-                  icon={<EditOutlined />}
-                  aria-label="Edit address"
-                  onClick={() => handleEdit(item)}
-                ></Button>
-                <Popconfirm
-                  title="Are you sure you want to delete this address?"
-                  onConfirm={() => handleDelete(item.id)}
-                  okText="Yes"
-                  cancelText="No"
-                >
-                  <Button type="link" icon={<DeleteOutlined />} danger aria-label="Delete address"></Button>
-                </Popconfirm>
-              </div>
+      <ul className="user_address_list">
+        {addresses?.data?.map((item) => (
+          <li className="user_address_item" key={item.id}>
+            <p>{item.address}</p>
+            <p>
+              {item.city}, {item.state} {item.pincode}
+            </p>
+            {item.phone_no && (
+              <p>
+                {item.country_no} {item.phone_no}
+              </p>
+            )}
+            <div className="user_address_actions">
+              <button type="button" onClick={() => handleEdit(item)}>
+                Edit
+              </button>
+              <Popconfirm
+                title="Are you sure you want to delete this address?"
+                onConfirm={() => handleDelete(item.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <button type="button">Delete</button>
+              </Popconfirm>
             </div>
-          ))}
-        </div>
-      ) : (
-        <p className="user_address_empty">No addresses available.</p>
-      )}
+          </li>
+        ))}
+        <li>
+          <button
+            type="button"
+            className="user_address_add"
+            onClick={() => {
+              setIsModalVisible(true);
+              setIsEdit(false);
+              form.resetFields();
+            }}
+          >
+            + Add new address
+          </button>
+        </li>
+      </ul>
 
       <AddressModal
         form={form}
@@ -136,18 +129,6 @@ const Address = () => {
         onOk={handleOk}
         onCancel={() => setIsModalVisible(false)}
       />
-      {/* Add Address Button at the Bottom */}
-      <Button
-        type="primary"
-        className="user_address_add_button"
-        onClick={() => {
-          setIsModalVisible(true);
-          setIsEdit(false);
-          form.resetFields();
-        }}
-      >
-        Add New Address
-      </Button>
     </div>
   );
 };
