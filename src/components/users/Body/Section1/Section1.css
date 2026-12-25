@@ -81,48 +81,9 @@
   display: block;
 }
 
-/* ✅ FIXED RESPONSIVE CTA */
+/* "Shop Now" is drawn into the banner image; the whole banner is clickable */
 .section1 .sale-banner__cta {
-  position: absolute;
-  /* Bottom right corner is the only part of the banner art with no text */
-  right: 2%;
-  bottom: 3%;
-
-  /* Scales with the banner (width or height bound), never below 14px */
-  font-size: clamp(14px, min(1.15vw, 2.45vh - 2px), 20px);
-  padding: 0.4em 1.2em;
-  font-weight: 700;
-  white-space: nowrap;
-  /* Prevents text wrapping from changing button shape */
-
-  background-color: #737d17; /* the green of the date badge in the banner */
-  color: #fff;
-  border: 1px solid #fff;
-  font-size: 1.2rem;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.22);
-  border-radius: 14px;
-  cursor: pointer;
-
-  transition: transform 0.2s ease;
-}
-
-.section1 .sale-banner__cta:hover {
-  transform: translateY(-2px);
-}
-
-/* Narrower on small or short screens so it stays clear of "No Exchange" */
-@media (max-width: 768px), (max-height: 500px) {
-  .section1 .sale-banner__cta {
-    font-size: clamp(11px, 3vw, 16px);
-    padding: 0.45em 0.7em;
-  }
-}
-
-@media (max-width: 360px) {
-  .section1 .sale-banner__cta {
-    font-size: 10px;
-    padding: 0.4em 0.5em;
-  }
+  display: none;
 }
 
 /* ===== HOME BANNER (UNCHANGED) ===== */

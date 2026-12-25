@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import YearEndSale from "../bannerimages/yearendsale2026.jpg";
+import YearEndSale from "../bannerimages/yearend2026.webp";
 import { useNavigate } from "react-router-dom";
 
 // bannerimage.jpeg is served from /public directly as fallback
