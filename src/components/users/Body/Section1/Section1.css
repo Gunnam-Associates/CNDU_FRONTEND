@@ -75,7 +75,8 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 92vh;
+  /* 84px is the sticky header, so the whole banner and its button fit on screen */
+  max-height: calc(100vh - 84px);
   object-fit: contain;
   display: block;
 }
@@ -83,28 +84,45 @@
 /* ✅ FIXED RESPONSIVE CTA */
 .section1 .sale-banner__cta {
   position: absolute;
-  left: 56%;
+  /* Bottom right corner is the only part of the banner art with no text */
+  right: 2%;
   bottom: 3%;
-  transform: translateX(-50%);
 
-  /* Using vw ensures the button scales exactly linearly with the banner image */
-  font-size: 0.85vw;
-  padding: 0.45vw 1.5vw;
-  font-weight: 500;
+  /* Scales with the banner (width or height bound), never below 14px */
+  font-size: clamp(14px, min(1.15vw, 2.45vh - 2px), 20px);
+  padding: 0.4em 1.2em;
+  font-weight: 700;
   white-space: nowrap;
   /* Prevents text wrapping from changing button shape */
 
-  background-color: #FFB6C1;
-  color: black;
-  border: 0.15vw solid #FFB6C1;
-  border-radius: 0.5vw;
+  background-color: #737d17; /* the green of the date badge in the banner */
+  color: #fff;
+  border: 1px solid #fff;
+  font-size: 1.2rem;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.22);
+  border-radius: 14px;
   cursor: pointer;
 
   transition: transform 0.2s ease;
 }
 
 .section1 .sale-banner__cta:hover {
-  transform: translateX(-50%) scale(1.02);
+  transform: translateY(-2px);
+}
+
+/* Narrower on small or short screens so it stays clear of "No Exchange" */
+@media (max-width: 768px), (max-height: 500px) {
+  .section1 .sale-banner__cta {
+    font-size: clamp(11px, 3vw, 16px);
+    padding: 0.45em 0.7em;
+  }
+}
+
+@media (max-width: 360px) {
+  .section1 .sale-banner__cta {
+    font-size: 10px;
+    padding: 0.4em 0.5em;
+  }
 }
 
 /* ===== HOME BANNER (UNCHANGED) ===== */
@@ -207,18 +225,6 @@
       top: 40%;
       left: 9%;
     }
-
-
-
-
-    .sale-banner__cta {
-      /* Scale down to counteract browser minimum font-size limits on mobile */
-      font-size: 8px;
-      padding: 0.8vw 4vw;
-      min-width: 110px;
-      transform: translateX(-50%) scale(0.8);
-      transform-origin: bottom center;
-    }
   }
 
 
@@ -228,19 +234,6 @@
 @media (max-width: 420px) {
   .section1 {
 
-
-    .sale-banner__cta {
-      font-size: 8px;
-      padding: 1vw 5vw;
-      min-width: 120px;
-      transform: translateX(-50%) scale(0.65);
-      transform-origin: bottom center;
-    }
-
-    /* Optional: prevent hover zoom on mobile */
-    .sale-banner__cta:hover {
-      transform: translateX(-50%) scale(0.65);
-    }
 
     .section-text {
       top: 41%;
