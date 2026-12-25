@@ -1,4 +1,5 @@
 import { createSlice,createAsyncThunk } from "@reduxjs/toolkit";
+import { asList } from "../components/utils/asList";
 
 
 
@@ -84,7 +85,7 @@ const OutfitSlice = createSlice({
       .addCase(fetchOutfits.fulfilled, (state, action) => {
         state.loading = false;
         // console.log("action.payload",action.payload)
-        state.outfits=action.payload
+        state.outfits=asList(action.payload)
 
       })
       .addCase(fetchOutfits.rejected, (state, action) => {

@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { asList } from "../components/utils/asList";
 
 // AsyncThunk to place an order
 export const placeOrder = createAsyncThunk(
@@ -267,7 +268,7 @@ const orderSlice = createSlice({
       })
       .addCase(fetchOrders.fulfilled, (state, action) => {
         state.fetchOrdersloading = false;
-        state.orders = action.payload;
+        state.orders = asList(action.payload);
       })
       .addCase(fetchOrders.rejected, (state, action) => {
         state.fetchOrdersloading = false;

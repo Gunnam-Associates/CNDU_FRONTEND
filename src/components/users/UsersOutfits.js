@@ -41,19 +41,19 @@ const UsersOutfits = () => {
 
               <div>
                 <img
-                  src={`${apiurl}/${o.outfit_1.image}`}
-                  alt={o.outfit_1.name}
+                  src={`${apiurl}/${o.outfit_1?.image}`}
+                  alt={o.outfit_1?.name}
                   style={{ width: "100%", height: "auto", objectFit: "cover" }}
                 />
               </div>
 
               <div>
                 <img
-                  src={`${apiurl}/${o.outfit_2.image}`}
+                  src={`${apiurl}/${o.outfit_2?.image}`}
                   alt="Saree 2"
                   style={{ width: "100%", height: "auto", objectFit: "cover" }}
                 />
-                <h5>{o.outfit_1.name}</h5>
+                <h5>{o.outfit_1?.name}</h5>
               </div>
             </Carousel>
           </div>

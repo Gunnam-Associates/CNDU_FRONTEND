@@ -1,5 +1,6 @@
 // productsSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { asList } from "../components/utils/asList";
 
 
 // Async thunk to perform a search request
@@ -39,7 +40,7 @@ const productsSlice = createSlice({
       })
       .addCase(searchProducts.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.searchResults = action.payload; // Store the search results
+        state.searchResults = asList(action.payload); // Store the search results
         // console.log(action.payload)
       })
       .addCase(searchProducts.rejected, (state, action) => {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Table, Button, Modal, Select, message, Tag } from "antd";
 import { useSelector } from "react-redux";
 import Main from "./AdminLayout/AdminLayout";
+import { asList } from "../utils/asList";
 const { Option } = Select;
 
 const ReturnsComponent = () => {
@@ -26,8 +27,8 @@ const ReturnsComponent = () => {
 			});
 			if (!response.ok) throw new Error(response.statusText);
 			const data = await response.json();
-			setReturns(data);
-			setFilteredReturns(data);
+			setReturns(asList(data));
+			setFilteredReturns(asList(data));
 		} catch (error) {
 			message.error("Failed to fetch returns.");
 		} finally {

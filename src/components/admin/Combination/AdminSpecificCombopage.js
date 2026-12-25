@@ -26,6 +26,7 @@ import Main from "../AdminLayout/AdminLayout";
 import uparrow from "./uparrow.svg";
 import downarrow from "./uparrow.svg";
 import Loader from "../../Loader/Loader";
+import { asList } from "../../utils/asList";
 
 const { Option } = Select;
 
@@ -58,11 +59,11 @@ const AdminSpecificCombopage = () => {
         combination_is_active: singlecombination.combination_is_active,
         combination_is_special_collection:
           singlecombination.combination_is_special_collection,
-        items: singlecombination.items?.map((item) => item.item.id),
+        items: asList(singlecombination.items).map((entry) => entry.item?.id),
       });
       const formattedImages = singlecombination?.images?.map((image) => ({
         uid: image.id, // Unique identifier for the file
-        name: image.image.split("/").pop(), // Extract filename from URL
+        name: image.image?.split("/").pop(), // Extract filename from URL
         url: `${apiurl}${image.image}`, // Full image URL
         status: "done", // Status for displaying as an uploaded file
       }));
@@ -80,10 +81,10 @@ const AdminSpecificCombopage = () => {
   // console.log("arrayimages", arrayimgs);
 
   const result =
-    singlecombination?.items?.map(({ item }, index) => {
+    singlecombination?.items?.filter((entry) => entry?.item?.product_colors).map(({ item }, index) => {
       const firstColor = item.product_colors[0]?.color?.name || "No color";
       const itemname = item.product_colors[0]?.product || "No name";
-      const firstImage = item.product_colors[0]?.images[0]?.image;
+      const firstImage = item.product_colors[0]?.images?.[0]?.image;
       const imageUrl = firstImage ? `${apiurl}${firstImage}` : "/no-image-placeholder.png";
 
       const id = item.id;
@@ -107,14 +108,14 @@ const AdminSpecificCombopage = () => {
   const minPrice =
     singlecombination?.items
       ?.flatMap((item) =>
-        item.item.product_colors.map((pc) => Number(pc.price) || Infinity)
+        (item?.item?.product_colors ?? []).map((pc) => Number(pc.price) || Infinity)
       )
       .reduce((min, price) => Math.min(min, price), Infinity) || 0;
 
   const totalPrice =
     singlecombination?.items
       ?.flatMap((item) =>
-        item.item.product_colors.map((pc) => Number(pc.price) || 0)
+        (item?.item?.product_colors ?? []).map((pc) => Number(pc.price) || 0)
       )
       .reduce((sum, price) => sum + price, 0) || 0;
 

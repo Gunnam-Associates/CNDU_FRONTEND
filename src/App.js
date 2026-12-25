@@ -20,6 +20,7 @@ import "./components/users/Heading/Heading.css";
 import "./components/policies/TermsAndConditions.css";
 import "./components/users/Profile/style.css";
 import "./components/admin/Addproduct.css";
+import ErrorBoundary from "./components/utils/ErrorBoundary";
 
 
 // --- Lazy Load Components (Split into small chunks, only loaded when needed) ---
@@ -102,6 +103,7 @@ function App() {
 	}, [location]);
 
 	return (
+		<ErrorBoundary>
 		<Suspense fallback={null}>
 			<Routes>
 				{/* These pages load without header/footer — each gets its own Suspense */}
@@ -185,6 +187,7 @@ function App() {
 				</Route>
 			</Routes>
 		</Suspense>
+		</ErrorBoundary>
 	);
 }
 

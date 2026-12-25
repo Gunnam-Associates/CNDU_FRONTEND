@@ -563,7 +563,7 @@ const Addproduct = () => {
                       >
                         {havingcolors
                           ?.slice() // Create a shallow copy to avoid mutating the original array
-                          .sort((a, b) => a.name.localeCompare(b.name)) // Sort alphabetically
+                          .sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? ""))) // Sort alphabetically
                           .map((colorOption) => (
                             <Select.Option
                               key={colorOption.id}

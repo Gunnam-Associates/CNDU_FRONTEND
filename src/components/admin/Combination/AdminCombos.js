@@ -124,7 +124,7 @@ const AdminCombos = () => {
                   )}
                   <div className="admin-combo-card-details">
                     <h2 className="admin-combo-card-title">
-                      {comb.combination_name.length > 20
+                      {comb.combination_name?.length > 20
                         ? comb.combination_name.slice(0, 20) + "..."
                         : comb.combination_name}
                     </h2>

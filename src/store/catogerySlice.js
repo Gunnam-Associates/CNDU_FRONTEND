@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { asList } from "../components/utils/asList";
 
 // Async thunk for fetching colors
 export const fetchCategory = createAsyncThunk(
@@ -35,7 +36,7 @@ const catogerySlice = createSlice({
       .addCase(fetchCategory.fulfilled, (state, action) => {
         state.categoriesloading = false;
         // console.log("color papyload",action.payload)
-        state.categories = action.payload;
+        state.categories = asList(action.payload);
       })
       .addCase(fetchCategory.rejected, (state, action) => {
         state.categoriesloading = false;

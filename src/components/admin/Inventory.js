@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import Main from "./AdminLayout/AdminLayout";
 import "./Inventory.css";
 import Loader from "../Loader/Loader";
+import { asList } from "../utils/asList";
 
 const { Content } = Layout;
 const { Search } = Input;
@@ -263,7 +264,7 @@ const Inventory = () => {
             {products.map((product) => {
               const primaryImage =
                 product.product_colors?.find(
-                  (colorObj) => colorObj.images.length > 0
+                  (colorObj) => colorObj?.images?.length > 0
                 )?.images[0]?.image || product.image;
 
               return (
@@ -281,7 +282,7 @@ const Inventory = () => {
 
                       <div className="inventory-details">
                         <h3 className="inventory-title">
-                          {product.name.length > 20
+                          {product.name?.length > 20
                             ? product.name.slice(0, 20) + "..."
                             : product.name}
                         </h3>
@@ -298,14 +299,14 @@ const Inventory = () => {
                         <p className="inventory-colors-title">Varients</p>
 
                         <ul className="inventory-colors-list">
-                          {product.product_colors
+                          {asList(product.product_colors)
                             .slice(0, 2)
                             .map((colorObj) => (
                               <li
-                                key={colorObj.color.id}
+                                key={colorObj.color?.id}
                                 className="inventory-color-item"
                               >
-                                <strong>{colorObj.color.name}</strong> - Stock:{" "}
+                                <strong>{colorObj.color?.name}</strong> - Stock:{" "}
                                 {colorObj.stock_quantity},{" "}
                                 {colorObj.color_discounted_amount_each > 0 ? (
                                   <>
@@ -333,9 +334,9 @@ const Inventory = () => {
                               </li>
                             ))}
 
-                          {product.product_colors.length > 2 && (
+                          {product.product_colors?.length > 2 && (
                             <li className="inventory-color-item">
-                              +{product.product_colors.length - 2} more
+                              +{product.product_colors?.length - 2} more
                             </li>
                           )}
                         </ul>

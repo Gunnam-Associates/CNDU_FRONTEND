@@ -22,6 +22,7 @@ import Main from "./AdminLayout/AdminLayout";
 import { fetchProducts } from "../../store/productsSlice";
 import Loader from "../Loader/Loader";
 import MainLayout from "../users/Layout/MainLayout";
+import { asList } from "../utils/asList";
 
 const { Option } = Select;
 
@@ -81,7 +82,7 @@ const Discounts = () => {
       })
       .then((data) => {
         console.log("✅ Products for discount:", data.products);
-        setProducts(data.products)
+        setProducts(asList(data?.products))
         // You can now use data.products (an array of { id, name }) as needed
         setProductsloading(false);
       })

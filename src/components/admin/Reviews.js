@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Table, Button, Modal, Tag, Select, message } from "antd";
 import { useSelector } from "react-redux";
 import Main from "./AdminLayout/AdminLayout";
+import { asList } from "../utils/asList";
 const { Option } = Select;
 
 const ReviewsComponent = () => {
@@ -26,8 +27,8 @@ const ReviewsComponent = () => {
 			});
 			if (!response.ok) throw new Error(response.statusText);
 			const data = await response.json();
-			setReviews(data);
-			setFilteredReviews(data);
+			setReviews(asList(data));
+			setFilteredReviews(asList(data));
 		} catch (error) {
 			message.error("Failed to fetch reviews.");
 		} finally {

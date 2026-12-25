@@ -36,10 +36,10 @@ const SpecificCombinationsPage = () => {
   // console.log("arrayimages", arrayimgs);
 
   const result =
-    singlecombination?.items?.map(({ item }, index) => {
+    singlecombination?.items?.filter((entry) => entry?.item?.product_colors).map(({ item }, index) => {
       const firstColor = item.product_colors[0]?.color?.name || "No color";
       const itemname = item.product_colors[0]?.product || "No name";
-      const firstImage = item.product_colors[0]?.images[0]?.image || "No image";
+      const firstImage = item.product_colors[0]?.images?.[0]?.image || "No image";
 
       const id = item.id;
       const type = item.type;

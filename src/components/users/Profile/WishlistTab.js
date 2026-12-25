@@ -96,7 +96,7 @@ const WishlistTab = () => {
       )}
       <ul className="wish-grid">
         {pageItems.map((entry) => {
-          const product = entry.item;
+          const product = entry.item || {}; // still render, so it can be removed
           const image = product.images?.[0]?.image;
           const discounted = product.discount_price < product.price;
           return (

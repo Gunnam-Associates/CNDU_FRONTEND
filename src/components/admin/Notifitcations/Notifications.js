@@ -7,6 +7,7 @@ import {
 import "./Notifications.css";
 import { useSelector } from "react-redux";
 import Main from "../AdminLayout/AdminLayout";
+import { asList } from "../../utils/asList";
 
 const { Text } = Typography;
 
@@ -63,7 +64,7 @@ const Notifications = () => {
         throw new Error("Failed to fetch notifications");
       }
       const data = await response.json();
-      setNotifications(data);
+      setNotifications(asList(data));
     } catch (error) {
       message.error("Error fetching notifications");
     }

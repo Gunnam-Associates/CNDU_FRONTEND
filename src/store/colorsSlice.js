@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { asList } from "../components/utils/asList";
 
 // Async thunk for fetching colors
 export const fetchColors = createAsyncThunk(
@@ -35,7 +36,7 @@ const colorsSlice = createSlice({
       .addCase(fetchColors.fulfilled, (state, action) => {
         state.colorsloading = false;
         // console.log("color papyload",action.payload)
-        state.havingcolors = action.payload;
+        state.havingcolors = asList(action.payload);
       })
       .addCase(fetchColors.rejected, (state, action) => {
         state.colorsloading = false;

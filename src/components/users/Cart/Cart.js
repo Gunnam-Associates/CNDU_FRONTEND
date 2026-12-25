@@ -29,6 +29,7 @@ import Sale from "./Sale";
 import CouponInput from "./CouponInput";
 import AddressModal from "../AddressModal/AddressModal";
 import { resetCoupon, hydrateCouponFromCart } from "../../../store/couponSlice";
+import { asList } from "../../utils/asList";
 
 const Cart = () => {
   const dispatch = useDispatch();
@@ -101,7 +102,7 @@ const Cart = () => {
   }, [access_token]); // Removed appliedCoupon to avoid infinite loop
 
   useEffect(() => {
-    setCartItems(items?.items || []); // missing until the cart loads, or if loading fails
+    setCartItems(asList(items?.items).filter((row) => row.item)); // skip rows with no product // missing until the cart loads, or if loading fails
     if (items.total_price !== items.discounted_total_price) {
       setDiscount(true);
     }

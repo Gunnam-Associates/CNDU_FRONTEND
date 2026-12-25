@@ -1,5 +1,6 @@
 // productsSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { asList } from "../components/utils/asList";
 
 
 // Replace with your actual API URL
@@ -435,7 +436,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.productsloading = false;
-        state.products = action.payload; 
+        state.products = asList(action.payload); 
         // console.log(action.payload)
       })
       .addCase(fetchProducts.rejected, (state, action) => {
@@ -447,7 +448,7 @@ const productsSlice = createSlice({
         state.sareeserror=null
       })
       .addCase(fetchSarees.fulfilled, (state, action) => {
-        state.sarees = action.payload; 
+        state.sarees = asList(action.payload); 
         // console.log("sarees in payload ",action.payload)
         state.sareesloading=false
 
@@ -461,7 +462,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchCombinations.fulfilled, (state, action) => {
         state.loadingcombinations=false
-        state.Combinations=action.payload
+        state.Combinations=asList(action.payload)
 
       })
       .addCase(fetchCombinations.rejected, (state, action) => {
@@ -474,7 +475,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchFabrics.fulfilled, (state, action) => {
         state.fabricsloading = false;
-        state.fabrics = action.payload; 
+        state.fabrics = asList(action.payload); 
         // console.log(action.payload)
       })
       .addCase(fetchFabrics.rejected, (state, action) => {
@@ -487,7 +488,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchBlouses.fulfilled, (state, action) => {
         state.blousesloading = false;
-        state.blouses = action.payload; 
+        state.blouses = asList(action.payload); 
         // console.log(action.payload)
       })
       .addCase(fetchBlouses.rejected, (state, action) => {
@@ -501,7 +502,7 @@ const productsSlice = createSlice({
       .addCase(fetchCollections.fulfilled, (state, action) => {
         state.collectionloading = false;
         state.collections
-         = action.payload; 
+         = asList(action.payload); 
         // console.log(action.payload)
       })
       .addCase(fetchCollections.rejected, (state, action) => {
@@ -515,7 +516,7 @@ const productsSlice = createSlice({
       })
       .addCase(addProduct.fulfilled, (state, action) => {
         state.addproductloading = false; 
-        // state.products =action.payload.
+        // state.products =asList(action.payload).
         // console.log(action.payload)
       })
       .addCase(addProduct.rejected, (state, action) => {
@@ -566,7 +567,7 @@ const productsSlice = createSlice({
 
       })
       .addCase(fetchOfferProducts.fulfilled, (state, action) => {
-        state.offersproducts=action.payload
+        state.offersproducts=asList(action.payload)
         state.offersloading=false
 
       })
@@ -579,7 +580,7 @@ const productsSlice = createSlice({
         state.dresserror=null
       })
       .addCase(fetchDressProducts.fulfilled, (state, action) => {
-        state.dresses=action.payload
+        state.dresses=asList(action.payload)
         state.dressloading=false
       })
       .addCase(fetchDressProducts.rejected, (state, action) => {
@@ -591,7 +592,7 @@ const productsSlice = createSlice({
         state.updateCombinationerror=null
       })
       .addCase(updateCombination.fulfilled, (state, action) => {
-        // state.dresses=action.payload
+        // state.dresses=asList(action.payload)
         state.updateCombinationloading=false
       })
       .addCase(updateCombination.rejected, (state, action) => {
@@ -603,7 +604,7 @@ const productsSlice = createSlice({
         state.deleteCombinationerror=null
       })
       .addCase(deleteCombination.fulfilled, (state, action) => {
-        // state.dresses=action.payload
+        // state.dresses=asList(action.payload)
         state.deleteCombinationloading=false
       })
       .addCase(deleteCombination.rejected, (state, action) => {

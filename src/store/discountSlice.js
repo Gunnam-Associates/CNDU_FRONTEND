@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { asList } from "../components/utils/asList";
 
 // Thunk for creating a discount
 export const createDiscount = createAsyncThunk(
@@ -103,7 +104,7 @@ const discountsSlice = createSlice({
       })
       .addCase(fetchDiscounts.fulfilled, (state, action) => {
         state.discountsloading = false;
-        state.discounts=action.payload
+        state.discounts=asList(action.payload)
       })
       .addCase(fetchDiscounts.rejected, (state, action) => {
         state.discountsloading = false;

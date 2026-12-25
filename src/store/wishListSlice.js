@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { asList } from "../components/utils/asList";
 
 // Fetch wishlist items
 export const fetchWishlistItems = createAsyncThunk(
@@ -87,7 +88,7 @@ const wishListSlice = createSlice({
       })
       .addCase(fetchWishlistItems.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload.items;
+        state.items = asList(action.payload?.items);
         // console.log("fetchWishlistItems items",action.payload.items)
       })
       .addCase(fetchWishlistItems.rejected, (state, action) => {
