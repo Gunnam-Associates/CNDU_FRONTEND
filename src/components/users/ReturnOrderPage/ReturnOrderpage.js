@@ -77,7 +77,7 @@ const ReturnOrderpage = () => {
           }
         }
 
-        fetchedReviews(fetchedReviews);
+        setFetchedReviews(fetchedReviews);
       };
 
       // Start fetching reviews

@@ -32,7 +32,7 @@ const Combinations = () => {
         const response = await axios.get(`${apiurl}/paginated/combinations/`, {
           params,
         });
-        setProducts(response.data.results);
+        setProducts(response.data.results || []);
         setPagination({
           count: response.data.count,
           next: response.data.next,

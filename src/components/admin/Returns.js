@@ -24,6 +24,7 @@ const ReturnsComponent = () => {
 					"Content-Type": "application/json",
 				},
 			});
+			if (!response.ok) throw new Error(response.statusText);
 			const data = await response.json();
 			setReturns(data);
 			setFilteredReturns(data);
