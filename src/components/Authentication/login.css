@@ -41,7 +41,7 @@
 .auth .ant-input-affix-wrapper-focused { border-color: #c2255c; }
 
 .auth .ant-btn-primary { width: 100%; height: 48px; border-radius: 8px; background: #c2255c; font-size: 16px; font-weight: 600; }
-.auth .ant-btn-primary:hover { background: #9d1b49; }
+.auth .ant-btn.ant-btn-primary:not(:disabled):hover { background: #9d1b49; }
 .auth .ant-btn-primary:focus-visible { outline: 3px solid #f4b8ce; outline-offset: 2px; }
 
 /* phones: the photos become a band on top, the form a sheet over it */
