@@ -21,7 +21,7 @@ const Combinations = () => {
       try {
         const params = new URLSearchParams({ page: currentPage, page_size: grid.pageSize });
         const response = await axios.get(`${apiurl}/paginated/combinations/`, { params });
-        setProducts(response.data.results);
+        setProducts(response.data.results || []);
         setTotal(response.data.count);
       } catch (error) {
         console.error("Error fetching paginated combinations:", error);

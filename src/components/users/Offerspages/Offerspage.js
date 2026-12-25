@@ -44,7 +44,7 @@ const Offerspage = () => {
         if (selectedColor) params.append("color_hex", selectedColor);
         selectedOffers.forEach((offer) => params.append("offer_type", offer));
         const response = await axios.get(`${apiurl}/paginated/offers/`, { params });
-        setProducts(response.data.results);
+        setProducts(response.data.results || []);
         setTotal(response.data.count);
       } catch (error) {
         console.error("Error fetching offers:", error);

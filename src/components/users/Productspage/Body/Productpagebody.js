@@ -34,7 +34,7 @@ const Productpagebody = () => {
         });
         if (selectedColor) params.append("color_hex", selectedColor);
         const response = await axios.get(`${apiurl}/paginated/products/`, { params });
-        setProducts(response.data.results);
+        setProducts(response.data.results || []);
         setTotal(response.data.count);
       } catch (error) {
         console.error("Error fetching products:", error);

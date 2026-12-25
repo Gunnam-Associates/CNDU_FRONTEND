@@ -44,7 +44,7 @@ const Dresses = () => {
         if (selectedColor) params.append("color_hex", selectedColor);
         selectedTypes.forEach((type) => params.append("dress_type", type));
         const response = await axios.get(`${apiurl}/paginated/dresses/`, { params });
-        setProducts(response.data.results);
+        setProducts(response.data.results || []);
         setTotal(response.data.count);
       } catch (error) {
         console.error("Error fetching dresses:", error);
