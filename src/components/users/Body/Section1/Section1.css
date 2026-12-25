@@ -81,29 +81,15 @@
 .section1 .sale-banner__image {
   width: 100%;
   height: auto;
+  /* 84px is the sticky header, so the whole banner and its button fit on screen */
+  max-height: calc(100vh - 84px);
+  object-fit: contain;
   display: block;
 }
 
-/* ✅ FIXED RESPONSIVE CTA */
+/* "Shop Now" is drawn into the banner image; the whole banner is clickable */
 .section1 .sale-banner__cta {
-  position: absolute;
-  left: 56%;
-  bottom: 3%;
-  transform: translateX(-50%);
-  /* vw so the button scales with the banner artwork */
-  font-size: clamp(10px, 1vw, 15px);
-  padding: 0.6em 2em;
-  font-weight: 600;
-  white-space: nowrap;
-  background: var(--color-primary);
-  color: #fff;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.section1 .sale-banner__cta:hover {
-  background: var(--color-primary-dark);
+  display: none;
 }
 
 /* ===== HOME BANNER (UNCHANGED) ===== */
@@ -194,6 +180,57 @@
     object-fit: cover;
     height: auto;
     width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  .section1 {
+    .section-text {
+      max-width: 50vw;
+      top: 40%;
+      left: 9%;
+    }
+  }
+
+
+
+}
+
+@media (max-width: 420px) {
+  .section1 {
+
+
+    .section-text {
+      top: 41%;
+      left: 8%;
+
+      .heading-text {
+        font-size: 14px;
+      }
+
+      .subtext-section {
+        font-size: 10px;
+        margin-top: 6px;
+
+        span {
+          font-size: 12px;
+        }
+      }
+
+      .section-button {
+        margin-top: 8px;
+
+        button {
+          margin-top: 0px;
+          background-color: transparent;
+          border: 2px solid var(--color-primary);
+          color: var(--color-primary);
+          border-radius: 8px;
+          padding: 3px 7px;
+          font-size: 13px;
+        }
+      }
+    }
   }
 }
 
