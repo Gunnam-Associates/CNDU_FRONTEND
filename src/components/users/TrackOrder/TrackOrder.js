@@ -1,149 +1,108 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import Header from '../Header/Header';
-import { House, AlertOctagon } from 'lucide-react';
+import { LoaderOverlay } from '../../Loader/Loader';
+import { stepNames, stepOf, newestFirst } from './trackSteps';
+import '../orders/order.css';
 import './TrackOrder.css';
-import Loader from '../../Loader/Loader';
+
+// courier times are shown as sent, in UTC, so date and time always agree
+const formatWhen = (value) => {
+    if (!value || !Date.parse(value)) return '';
+    const date = new Date(value);
+    const day = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+    return `${day}, ${time}`;
+};
 
 const TrackOrder = () => {
     const { orderId } = useParams();
     const [data, setData] = useState(null);
-    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
     const { apiurl } = useSelector((state) => state.auth);
-    const [newOrderId, setNewOrderId] = useState('');
-    const [loading, setLoading] = useState(false);
-    const navigate = useNavigate();
-
-    const fetchOrder = async (orderId) => {
-        setLoading(true)
-        setData(null)
-        setError(null)
-        try {
-            const response = await fetch(`${apiurl}/trackorder/?order_id=${orderId}`, {
-                method: 'GET',
-            });
-
-            if (!response.ok) {
-                setLoading(false);
-                throw new Error('Order not found');
-            }
-
-            const result = await response.json();
-            // console.log(result.data)
-            setData(result.data);
-            if (result.data === null) {
-                setError("enter the correct track id")
-            }
-            setError(null); // Clear any previous error
-        } catch (error) {
-            setData(null); // Clear previous data
-            setError('Order not found. Please enter a correct tracking ID.');
-            console.error('Error fetching data:', error);
-        }
-        setLoading(false)
-    };
 
     useEffect(() => {
-        if (orderId) {
-            fetchOrder(orderId);
-        }
-    }, [orderId]);
+        setLoading(true);
+        setData(null);
+        fetch(`${apiurl}/trackorder/?order_id=${orderId}`)
+            .then((response) => (response.ok ? response.json() : Promise.reject(new Error('Order not found'))))
+            .then((result) => setData(result.data))
+            .catch((error) => console.error('Error fetching data:', error))
+            .finally(() => setLoading(false));
+    }, [apiurl, orderId]);
 
-    const formatDay = (date)=>{
-        let day = new Date(date).toLocaleDateString('en-US',{
-            weekday:'long'
-        })
-        return day.slice(0,3)
-    }
-
-    const formatDate = (date) => {
-        return new Date(date).toLocaleString('en-US', {
-          day: 'numeric',  // e.g., 1
-          month: 'long',   // e.g., January
-          year: 'numeric', // e.g., 2025
-        });
-      };
-
-    const formatTime = (date) => {
-        return new Date(date).toLocaleString('en-US', {
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: true,
-            timeZone: 'UTC',
-        });
-    };
+    const events = newestFirst(data?.trackingDetails);
+    const latest = events[0];
+    const status = latest?.scanStatus || data?.orderStatus;
+    const step = stepOf(status);
 
     return (
-        <div className="track-order-container">
-            {loading && <Loader />}
-            <Header />
-            <div className="goBack">
-                <button onClick={() => navigate('/')}><House /> Back to Home</button>
-            </div>
+        <>
+            {loading && <LoaderOverlay />}
+            <main className="ord trk">
+                <Link className="ord-back" to="/">Back to home</Link>
 
-            {error && (
-                <div className="error-message">
-                    <AlertOctagon size={48} color="red" />
-                    <p>Order not found. Please enter a correct tracking ID.</p>
-                </div>
-            )}
+                {!loading && !data && (
+                    <section className="ord-card">
+                        <h2>Order not found</h2>
+                        <p>Please enter a correct tracking ID.</p>
+                    </section>
+                )}
 
-            {data ? (
-                <>
-                    <div className="order-status flex">
-                        <div className='arriving-status'>
-                            {/* <h2>Arriving tomorrow by 10 PM</h2> */}
-                            <div className="track-content">
-                                <div className="content1">
-                                    <p>Tracking ID: {data.trackingNumber}</p>
-                                    <p>
-                                        <strong>Order Number:</strong> {data.orderNumber || 'N/A'}
-                                    </p>
-                                    <p>
-                                        <strong>Carrier:</strong> {data.carrierName || 'N/A'}
-                                    </p>
-                                </div>
-                                <div className="content2">
-                                    <h3>Delivery Address: <span style={{fontWeight:'300'}}>{data.buyerName || 'N/A'}</span></h3>
-                                    {/* <p>{data.buyerName || 'N/A'}</p> */}
-                                    <p>{data.buyerAddressLine1 || ''}</p>
-                                    <p>{data.buyerAddressLine2 || ''} - {data.buyerPhoneNum || 'N/A'}</p>
-                                    
-                                </div>
+                {data && (
+                    <>
+                        <header className="ord-hero">
+                            <p>Order #{data.orderNumber || 'N/A'}</p>
+                            <h1>{status || 'No tracking updates yet'}</h1>
+                            {latest && (
+                                <p>
+                                    Last update: {[latest.scanLocation, formatWhen(latest.scanDateTime)].filter(Boolean).join(', ')}
+                                </p>
+                            )}
+                            {step >= 0 && (
+                                <ol className="trk-steps" aria-label={`Shipment progress: ${stepNames[step]}`}>
+                                    {stepNames.map((name, index) => (
+                                        <li key={name} className={index <= step ? 'done' : ''}>
+                                            <span aria-hidden="true">{index < step || step === 3 ? '✓' : index + 1}</span>
+                                            {name}
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
+                        </header>
+
+                        {events.length > 0 && (
+                            <section className="ord-card">
+                                <h2>Shipment history</h2>
+                                <ol className="trk-history">
+                                    {events.map((event, index) => (
+                                        <li key={index}>
+                                            <h3>{event.scanStatus}</h3>
+                                            <p>{event.scanLocation}</p>
+                                            <p>{formatWhen(event.scanDateTime)}</p>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        )}
+
+                        <section className="ord-card">
+                            <dl className="trk-facts">
+                                <div><dt>Tracking ID</dt><dd>{data.trackingNumber || 'N/A'}</dd></div>
+                                <div><dt>Order number</dt><dd>{data.orderNumber || 'N/A'}</dd></div>
+                                <div><dt>Carrier</dt><dd>{data.carrierName || 'N/A'}</dd></div>
+                            </dl>
+                            <div className="ord-address">
+                                <h2>Delivery address</h2>
+                                <p>{data.buyerName || 'N/A'}</p>
+                                <p>{data.buyerAddressLine1}</p>
+                                <p>{[data.buyerAddressLine2, data.buyerPhoneNum].filter(Boolean).join(', ')}</p>
                             </div>
-                        </div>
-                    </div>
-
-                    <div className="tracking-timeline">
-                        {data.trackingDetails &&
-                            data.trackingDetails.map((detail, index) => (
-                                <div key={index} className="timeline-item">
-                                    <div className="date-time">
-                                        <div className="timeline-date">
-                                            <div className="timeline-data">{formatDate(detail.scanDateTime)}</div>
-                                            {/* <div className="timeline-day">{formatDay(detail.scanDateTime)}</div>  */}
-                                        </div>
-                                        <div className="timeline-time"> {formatDay(detail.scanDateTime)} -- {formatTime(detail.scanDateTime)}</div>
-                                    </div>
-                                    <div className="timeline-content">
-                                        <div>{detail.scanStatus}</div>
-                                        <div className="timeline-location">{detail.scanLocation}</div>
-                                    </div>
-                                </div>
-                            ))}
-                    </div>
-
-                </>
-            ) : (
-                !loading && !error && (
-                    <div className="no-data-message error-message">
-                        <AlertOctagon size={48} color="red" />
-                        <p style={{ marginBottom: '0px' }}>Order not found. Please enter a correct order ID.</p>
-                    </div>
-                )
-            )}
-        </div>
+                        </section>
+                    </>
+                )}
+            </main>
+        </>
     );
 };
 

@@ -5,10 +5,8 @@ import { Form, Input, Button, message, Select, Row, Col } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { signup } from "../../store/authSlice";
 import { useNavigate, Link } from "react-router-dom";
-import img from "./../../images/signupbanner.png";
-import logo from "./../../images/logo.png";
 import Loader from "../Loader/Loader";
-import "./signup.css";
+import AuthLayout from "./AuthLayout";
 
 const { Option } = Select;
 
@@ -46,33 +44,22 @@ const onFinish = async (values) => {
 	}
 
 	return (
-		<div className="signup-signuppage">
-			<div className="right-sec">
-				<img
-					className="signup-banner-img"
-					src={img}
-					alt="Fabric and Clothing Banner"
-				/>
-			</div>
-			<div className="left-sec">
-				<div className="top-section">
-					<img src={logo} alt="Logo" />
-				</div>
-				<div>
+		<AuthLayout
+			title="Join us"
+			subtitle="Create an account to explore our collection of fabrics and clothing."
+			footer={<>Already have an account? <Link to="/login">Log in</Link></>}>
 					<Form
 						form={form}
+						name="signup"
 						layout="vertical"
-						className="form"
+						requiredMark={false}
 						onFinish={onFinish}
 						initialValues={{ remember: true }}>
-						<h1>Join Us</h1>
-						<p>Create an account to explore our collection of fabrics and clothing.</p>
-
 						<Row gutter={16}>
 							<Col xs={24} sm={12}>
 								<Form.Item
 									name="username"
-									label="User Name"
+									label="User name"
 									rules={[{ required: true, message: "Please input your username!" }]}>
 									<Input />
 								</Form.Item>
@@ -97,15 +84,15 @@ const onFinish = async (values) => {
 							</Col>
 						</Row>
 
-						<Form.Item label="Contact Information" rules={[{ required: true, message: "Please enter your phone number!" }]}>
+						<Form.Item label="Phone number" rules={[{ required: true, message: "Please enter your phone number!" }]}>
 							<Row gutter={16}>
-								<Col xs={6} sm={4}>
+								<Col span={7}>
 								
 									<Form.Item
 										name="country_code"
 										rules={[{ required: true, message: "Please select your country code!" }]}
 										style={{ margin: 0 }}>
-										<Select placeholder="Country Code">
+										<Select placeholder="Code" aria-label="Country code">
 											{countryCodes.map(({ code }) => (
 												<Option key={code} value={code}>
 													{code}
@@ -115,7 +102,7 @@ const onFinish = async (values) => {
 									</Form.Item>
 
 								</Col>
-								<Col xs={18} sm={20}>
+								<Col span={17}>
 									<Form.Item
 										name="phone_number"
 										rules={[{ required: true, message: "Please input your phone number!" }, {
@@ -128,7 +115,7 @@ const onFinish = async (values) => {
 										},]}
 										style={{ margin: 0 }}>
 
-										<Input placeholder="Phone Number" />
+										<Input type="tel" autoComplete="tel-national" aria-label="Phone number" />
 									</Form.Item>
 								</Col>
 							</Row>
@@ -140,13 +127,13 @@ const onFinish = async (values) => {
 									name="password"
 									label="Password"
 									rules={[{ required: true, message: "Please input your password!" }]}>
-									<Input.Password className="pwd" />
+									<Input.Password autoComplete="new-password" />
 								</Form.Item>
 							</Col>
 							<Col xs={24} sm={12}>
 								<Form.Item
 									name="cpassword"
-									label="Confirm Password"
+									label="Confirm password"
 									dependencies={["password"]}
 									hasFeedback
 									rules={[
@@ -160,27 +147,21 @@ const onFinish = async (values) => {
 											},
 										}),
 									]}>
-									<Input.Password className="pwd" />
+									<Input.Password autoComplete="new-password" />
 								</Form.Item>
 							</Col>
 						</Row>
 
 						<Form.Item>
 							<Button
-								className="signup-submit-btn"
 								type="primary"
 								htmlType="submit"
 								loading={loading}>
-								Sign Up -&gt;
+								Sign up
 							</Button>
 						</Form.Item>
 					</Form>
-				</div>
-				<div className="login-signup-btn">
-					Already have an account? <Link to="/login">Log In</Link>
-				</div>
-			</div>
-		</div>
+		</AuthLayout>
 	);
 };
 

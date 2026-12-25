@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Table, Button, Row, Col, message } from "antd";
+import { Button, Pagination, message } from "antd";
 import {
   fetchWishlistItems,
   removeWishlistItem,
 } from "../../../store/wishListSlice";
 import { addCartItem, fetchCartItems } from "../../../store/cartSlice"; // Import addToCart action
 import { useDispatch, useSelector } from "react-redux";
-import Heading from "../Heading/Heading";
 import {  DeleteOutlined } from "@ant-design/icons"; // Importing icons
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const WishlistTab = () => {
   const { items } = useSelector((state) => state.wishlist);
@@ -16,6 +15,7 @@ const WishlistTab = () => {
   const Navigate = useNavigate();
   const [cartitems, setcartitems] = useState(items); // Initial state from items
   const dispatch = useDispatch();
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     dispatch(fetchWishlistItems({ apiurl, access_token }));
@@ -84,130 +84,54 @@ const WishlistTab = () => {
     }
   };
 
-  const columns = [
-    {
-      title: "", // No column name
-      key: "actions",
-      width: 50,
-      align: "center",
-      className: "delete-column",
-      render: (_, record) => (
-        <DeleteOutlined
-          onClick={() => handleRemove(record.id)}
-          className="deleted_icon"
-        />
-      ),
-    },
-    {
-      title: "Product",
-      dataIndex: "product",
-      key: "product",
-      width: 250,
-      render: (product) => {
-        const firstImage =
-          product.images?.[0]?.image || "https://via.placeholder.com/80";
-        return (
-          <Row
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "16px",
-            }}
-          >
-            <Col>
-              <img
-                src={`${apiurl}${firstImage}`}
-                alt={product.product}
-                className="wislist_images"
-                style={{
-                  width: "60px",
-                  height: "60px",
-                  objectFit: "contain",
-                  borderRadius: "8px",
-                  border: "1px solid #ddd",
-                }}
-              />
-            </Col>
-            <Col style={{ flex: 1 }}>
-              <p style={{ fontWeight: "bold", margin: 0 }}>{product.product}</p>
-              <p style={{ fontWeight: "bold", margin: 0 }}>
-                color: {product?.color?.name}
-              </p>
-              {product?.size && (
-                <p style={{ fontWeight: "bold", margin: 0 }}>
-                  Size: {product.size}
-                </p>
-              )}
-            </Col>
-          </Row>
-        );
-      },
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (price, record) => {
-        let isItemDiscount =
-          record.product.discount_price < record.product.price;
-        let isFabric = record.product.type === "fabric";
-
-        return (
-          <div>
-            {isItemDiscount ? (
-              <div>
-                <span style={{ textDecoration: "line-through", color: "red" }}>
-                  ₹ {record.product.price}
-                </span>
-                <br />
-                <span style={{ color: "green", fontWeight: "bold" }}>
-                  ₹ {record.product.discount_price}
-                </span>
-              </div>
-            ) : (
-              <div>
-                <span>₹ {record.product.price}</span>
-              </div>
-            )}
-            {isFabric && <span> per meter</span>}
-          </div>
-        );
-      },
-    },
-    {
-      title: "Actions",
-      key: "addToCart",
-      render: (_, record) => (
-        <Button
-          type="primary"
-          onClick={() => handleAddToCart(record)}
-          className="add-to-cart-btn"
-        >
-          Add to Cart
-        </Button>
-      ),
-    },
-  ];
-
-  // Table data source
-  const dataSource = cartitems.map((item) => ({
-    key: item.id,
-    product: item.item,
-    price: item.item.price,
-    id: item.id,
-  }));
+  const pageItems = cartitems.slice((page - 1) * 8, page * 8);
 
   return (
-    <div className="Wishlist_tab">
-      <Heading>My Wishlist</Heading>
-      <Table
-        style={{ width: "700px" }}
-        dataSource={dataSource}
-        columns={columns}
-        pagination={{ pageSize: 5 }}
-        rowKey="id"
-      />
-    </div>
+    <section>
+      <h2>My wishlist</h2>
+      {cartitems.length === 0 && (
+        <p className="profile-empty">
+          Nothing saved yet. <Link to="/fabrics">Shop fabrics</Link>
+        </p>
+      )}
+      <ul className="wish-grid">
+        {pageItems.map((entry) => {
+          const product = entry.item;
+          const image = product.images?.[0]?.image;
+          const discounted = product.discount_price < product.price;
+          return (
+            <li key={entry.id}>
+              <div className="wish-photo">
+                {image && <img src={`${apiurl}${image}`} alt="" loading="lazy" />}
+                <button
+                  type="button"
+                  aria-label={`Remove ${product.product} from wishlist`}
+                  onClick={() => handleRemove(entry.id)}
+                >
+                  <DeleteOutlined />
+                </button>
+              </div>
+              <h3>{product.product}</h3>
+              <p>
+                {product.color?.name}
+                {product.size && `, size ${product.size}`}
+              </p>
+              <p className="wish-price">
+                <strong>₹{discounted ? product.discount_price : product.price}</strong>
+                {discounted && <s>₹{product.price}</s>}
+                {product.type === "fabric" && <span>per meter</span>}
+              </p>
+              <Button type="primary" block onClick={() => handleAddToCart(entry)}>
+                Add to cart
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {cartitems.length > 8 && (
+        <Pagination current={page} pageSize={8} total={cartitems.length} onChange={setPage} />
+      )}
+    </section>
   );
 };
 

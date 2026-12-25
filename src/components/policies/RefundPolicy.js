@@ -1,12 +1,10 @@
 import React from "react";
+import PolicyLayout from "./PolicyLayout";
 
 const RefundPolicy = () => {
   return (
     <>
-      <div className="terms-container">
-        <h1 className="terms-title">Refund Policy</h1>
-
-        <div className="terms-content">
+      <PolicyLayout title="Refund Policy">
           <p>
             We will reimburse You no later than 7 days from the day on which We
             receive the returned Goods. We will use the same means of payment as
@@ -31,7 +29,7 @@ const RefundPolicy = () => {
             </p>
           </section>
 
-          <section>
+          <section className="policy-contact">
             <h2>Contact Us</h2>
             <p>
               If you have any questions about this Refund Policy, please
@@ -50,8 +48,7 @@ const RefundPolicy = () => {
               </li>
             </ul>
           </section>
-        </div>
-      </div>
+        </PolicyLayout>
     </>
   );
 };

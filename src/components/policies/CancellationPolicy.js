@@ -1,12 +1,13 @@
 import React from "react";
 import { Collapse } from "antd";
+import PolicyLayout from "./PolicyLayout";
 const { Panel } = Collapse;
 
 const CancellationPolicy = () => {
   // here i need to upload the cacellation content
   return (
     <>
-      <div className="Cancellation-container">
+      <PolicyLayout title="Cancellation Policy">
         <section id="cancellation-policy">
           <h2>Your Order Cancellation Rights</h2>
           <p>
@@ -54,7 +55,7 @@ const CancellationPolicy = () => {
             reimbursement.
           </p>
         </section>
-      </div>
+      </PolicyLayout>
       {/* <div className="terms-container">
 				<h1 className="terms-title">Cancellation Policy</h1>
 
@@ -263,7 +264,7 @@ const CancellationPolicy = () => {
 							Your information, including Personal Data, is processed at the
 							Company’s operating offices and in any other places where the
 							parties involved in the processing are located. It means that this
-							information may be transferred to — and maintained on — computers
+							information may be transferred to, and maintained on, computers
 							located outside of Your state, province, country, or other
 							governmental jurisdiction where the data protection laws may
 							differ from those of Your jurisdiction.
@@ -339,31 +340,31 @@ const CancellationPolicy = () => {
 						</p>
 						<ul>
 							<li>
-								<strong>The Right to Access</strong> – You have the right to
+								<strong>The Right to Access</strong>: You have the right to
 								request copies of your personal data.
 							</li>
 							<li>
-								<strong>The Right to Rectification</strong> – You have the right
+								<strong>The Right to Rectification</strong>: You have the right
 								to request that we correct any information you believe is
 								inaccurate or complete information you believe is incomplete.
 							</li>
 							<li>
-								<strong>The Right to Erasure</strong> – You have the right to
+								<strong>The Right to Erasure</strong>: You have the right to
 								request that we erase your personal data, under certain
 								conditions.
 							</li>
 							<li>
-								<strong>The Right to Restrict Processing</strong> – You have the
+								<strong>The Right to Restrict Processing</strong>: You have the
 								right to request that we restrict the processing of your
 								personal data, under certain conditions.
 							</li>
 							<li>
-								<strong>The Right to Object to Processing</strong> – You have
+								<strong>The Right to Object to Processing</strong>: You have
 								the right to object to our processing of your personal data,
 								under certain conditions.
 							</li>
 							<li>
-								<strong>The Right to Data Portability</strong> – You have the
+								<strong>The Right to Data Portability</strong>: You have the
 								right to request that we transfer the data that we have
 								collected to another organization, or directly to you, under
 								certain conditions.

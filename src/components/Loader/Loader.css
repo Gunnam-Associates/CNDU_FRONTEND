@@ -1,4 +1,6 @@
 .loader-teacher {
+    width: clamp(160px, 44vw, 240px);
+    aspect-ratio: 1;
     position: absolute;
     top: 50%;
     left: 50%;
@@ -8,4 +10,11 @@
 .loader-text {
     font-size: 20px;
     margin-top: -15px;
+}
+
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(255, 255, 255, 0.65);
 }

@@ -1,81 +1,17 @@
-.section2-container {
-	text-align: center;
-	margin: 0px auto;
-	background-color: white;
-
-	.cards-container {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 4%;
-		flex-wrap: wrap;
-		margin-top: 30px;
-	}
-
-	.card {
-		width: 300px;
-		height: 500px;
-	}
-
-	.card .cardimg {
-		width: 100%;
-		height: 80%;
-		object-fit: cover;
-		object-position: top;
-		border-radius: 10px 10px 0px 0px;
-	}
-
-	.card .card-text {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: 8px;
-		margin-bottom: 16px;
-		.text-left h1 {
-			font-size: 16px;
-			margin-block-start: 0em;
-			margin-block-end: 0em;
-			text-align: left;
-			color: black;
-		}
-		.text-left h4 {
-			font-size: 14px;
-			font-weight: 400;
-			opacity: 0.8;
-			color: black;
-			margin-block-start: 0em;
-			margin-block-end: 0em;
-			text-align: left;
-		}
-		.arrow-right {
-			font-size: 24px;
-			font-weight: 700;
-			color: var(--color-primary) !important;
-		}
-	}
-	.seeallbut {
-		visibility: hidden;
-		display: none;
-	}
-	button {
-		background-color: var(--color-primary);
-		color: white;
-		border: none;
-		padding: 10px 32px;
-		font-size: 16px;
-		margin-top: 24px;
-		border-radius: 16px;
-		cursor: pointer;
-	}
+.section2-container .cards-container {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
 }
 
-@media (max-width: 768px) {
-	.section2-container {
-		.seeallbut {
-			visibility: hidden;
-			display: none;
-		}
-	}
+.section2-container .photo-tile { aspect-ratio: 4 / 5; }
+.section2-container .photo-label { font-size: 20px; font-weight: 700; }
+
+@media (max-width: 640px) {
+	.section2-container .cards-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+	.section2-container .card:last-child { grid-column: 1 / -1; }
+	.section2-container .card:last-child .photo-tile { aspect-ratio: 4 / 3; }
+	.section2-container .photo-label { padding: 40px 12px 12px; font-size: 16px; }
 }
 
 /* ---- Skeleton Loader Styles (Prevents CLS) ---- */

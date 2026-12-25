@@ -1,13 +1,12 @@
 import React from "react";
 import "./TermsAndConditions.css";
 import MainLayout from "../users/Layout/MainLayout";
+import PolicyLayout from "./PolicyLayout";
 
 const TermsAndConditions = () => {
 	return (
 		<>
-			<div className="terms-container">
-				<h1 className="terms-title">Terms & Conditions</h1>
-				<div className="terms-content">
+			<PolicyLayout title="Terms & Conditions">
 					<section>
 						<h2>Interpretation and Definitions</h2>
 
@@ -253,7 +252,7 @@ const TermsAndConditions = () => {
 						</p>
 					</section>
 
-					<section>
+					<section className="policy-contact">
 						<h2>Contact Us</h2>
 						<p>
 							If you have any questions about these Terms and Conditions, please
@@ -272,8 +271,7 @@ const TermsAndConditions = () => {
 							</li>
 						</ul>
 					</section>
-				</div>
-			</div>
+				</PolicyLayout>
 		</>
 	);
 };

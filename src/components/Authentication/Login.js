@@ -1,9 +1,7 @@
 import React, { useEffect } from "react";
 import { Form, Input, Button, message } from "antd";
-import "./login.css";
+import AuthLayout from "./AuthLayout";
 import { useNavigate, Link } from "react-router-dom";
-import img from "./../../images/loginbanner.png";
-import logo from "./../../images/logo.png";
 import { useDispatch, useSelector } from "react-redux"; // Import hooks from Redux
 import { login } from "../../store/authSlice";
 import { fetchCartItems, updateCartCount } from "../../store/cartSlice";
@@ -39,82 +37,38 @@ const Login = () => {
 
   const [form] = Form.useForm();
 
-  const handleIconToHome = () => {
-    navigate("/");
-  };
-
   return (
-    <>
-      <div className="login-loginpage">
-        <div className="left-sec">
-          <div className="top-section">
-            <img
-              src={logo}
-              alt="Logo"
-              onClick={handleIconToHome}
-              style={{ cursor: "pointer" }}
-            />
-          </div>
-          <div>
-            <Form
-              form={form}
-              title="Login"
-              layout="vertical"
-              className="form"
-              onFinish={onFinish}
-            >
-              <h1>Welcome Back</h1>
-              <p>Login into your account</p>
-              <Form.Item
-                name="phone_number"
-                label="Phone Number"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please input your mobile number!",
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="password"
-                label="Password"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please input your password",
-                  },
-                ]}
-              >
-                <Input.Password className="pwd" />
-              </Form.Item>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to your account"
+      footer={<>Don't have an account? <Link to="/signup">Sign up</Link></>}
+    >
+      <Form form={form} name="login" layout="vertical" requiredMark={false} onFinish={onFinish}>
+        <Form.Item
+          name="phone_number"
+          label="Phone number"
+          rules={[{ required: true, message: "Please input your mobile number!" }]}
+        >
+          <Input type="tel" autoComplete="tel-national" />
+        </Form.Item>
+        <Form.Item
+          name="password"
+          label="Password"
+          rules={[{ required: true, message: "Please input your password" }]}
+        >
+          <Input.Password autoComplete="current-password" />
+        </Form.Item>
 
-              <div className="login-forgot-link">
-                <Link to="/forgot">Forgot Password</Link>
-              </div>
-              <Form.Item>
-                <Button
-                  className="login-submit-btn"
-                  type="primary"
-                  htmlType="submit"
-                  loading={loading}
-                  disabled={loading}
-                >
-                  Log In -&gt;
-                </Button>
-              </Form.Item>
-            </Form>
-          </div>
-          <div className="login-signup-btn">
-            Doesn't have an account? <Link to="/signup">Sign Up</Link>
-          </div>
+        <div className="auth-forgot">
+          <Link to="/forgot">Forgot password?</Link>
         </div>
-        <div className="right-sec">
-          <img className="login-banner-img" src={img} alt="img" />
-        </div>
-      </div>
-    </>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" loading={loading} disabled={loading}>
+            Log in
+          </Button>
+        </Form.Item>
+      </Form>
+    </AuthLayout>
   );
 };
 

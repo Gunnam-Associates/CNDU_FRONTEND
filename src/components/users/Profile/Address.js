@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Form, Input, Button, Popconfirm, message, Select } from "antd";
+import { Form, Button, Popconfirm, message } from "antd";
+import AddressModal from "../AddressModal/AddressModal";
 import {
   addUserAddress,
   fetchUserAddress,
@@ -25,13 +26,6 @@ const Address = () => {
   }, []);
 
 
-	const countryCodes = [
-    // { code: "+1", country: "United States" },
-    // { code: "+44", country: "United Kingdom" },
-    { code: "+91", country: "India" },
-    // { code: "+81", country: "Japan" },
-    // { code: "+61", country: "Australia" },
-  ];
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
@@ -86,6 +80,7 @@ const Address = () => {
 
   return (
     <div className="user_address_container">
+      <h2>My addresses</h2>
       {addresses?.data && addresses.data.length > 0 ? (
         <div className="user_address_list">
           {addresses.data.map((item) => (
@@ -115,6 +110,7 @@ const Address = () => {
                 <Button
                   type="link"
                   icon={<EditOutlined />}
+                  aria-label="Edit address"
                   onClick={() => handleEdit(item)}
                 ></Button>
                 <Popconfirm
@@ -123,7 +119,7 @@ const Address = () => {
                   okText="Yes"
                   cancelText="No"
                 >
-                  <Button type="link" icon={<DeleteOutlined />} danger></Button>
+                  <Button type="link" icon={<DeleteOutlined />} danger aria-label="Delete address"></Button>
                 </Popconfirm>
               </div>
             </div>
@@ -133,80 +129,13 @@ const Address = () => {
         <p className="user_address_empty">No addresses available.</p>
       )}
 
-      {/* Modal to Add/Edit Address */}
-      <Modal
-        title={isEdit ? "Edit Address" : "Add Address"}
+      <AddressModal
+        form={form}
+        isEdit={isEdit}
         open={isModalVisible}
         onOk={handleOk}
         onCancel={() => setIsModalVisible(false)}
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="address"
-            label="Address"
-            rules={[{ required: true, message: "Please input the address!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="city"
-            label="City"
-            rules={[{ required: true, message: "Please input the city!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="state"
-            label="State"
-            rules={[{ required: true, message: "Please input the state!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="pincode"
-            label="Pincode"
-            rules={[{ required: true, message: "Please input the pincode!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="country_no"
-            label="country code"
-            rules={[
-              { required: true, message: "Please select your country code!" },
-            ]}
-            style={{ margin: 0, width: "200px" }}
-          >
-            <Select placeholder="Country Code">
-              {countryCodes.map(({ code }) => (
-                <Select.Option key={code} value={code}>
-                  {code}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="phone_no"
-            label="Phone Number"
-            rules={[
-              { required: true, message: "Please input your phone number!" },
-              {
-                validator: (_, value) => {
-                  if (!value || value.length !== 10) {
-                    return Promise.reject(
-                      "Phone number must be exactly 10 digits!"
-                    );
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
-            style={{ margin: 0 }}
-          >
-            <Input placeholder="Phone Number" />
-          </Form.Item>
-        </Form>
-      </Modal>
+      />
       {/* Add Address Button at the Bottom */}
       <Button
         type="primary"

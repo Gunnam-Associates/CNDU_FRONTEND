@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Table, Image } from "antd";
 import { fetchCombinationById } from "../../../store/productsSlice";
 import { useDispatch, useSelector } from "react-redux";
-import banner from "./productpageBanner.png";
-import "./SpecificCombinationsPage.css";
 import Loader from "../../Loader/Loader";
-
-import uparrow from "./uparrow.svg";
-import downarrow from "./uparrow.svg";
+import Gallery from "../product/Gallery";
+import specRows from "../product/specRows";
+import "../product/product.css";
 
 const SpecificCombinationsPage = () => {
   const dispatch = useDispatch();
@@ -48,7 +45,7 @@ const SpecificCombinationsPage = () => {
       const type = item.type;
 
       const prices = item.product_colors.map((pc) => Number(pc.price) || 0);
-      const minPrice = Math.min(...prices);
+      const minPrice = prices.length ? Math.min(...prices) : 0;
       const price = `${minPrice}`;
 
       return {
@@ -62,52 +59,10 @@ const SpecificCombinationsPage = () => {
       };
     }) || [];
 
-  const minPrice =
-    singlecombination?.items
-      ?.flatMap((item) =>
-        item.item.product_colors.map((pc) => Number(pc.price) || Infinity)
-      )
-      .reduce((min, price) => Math.min(min, price), Infinity) || 0;
-
-  const totalPrice =
-    singlecombination?.items
-      ?.flatMap((item) =>
-        item.item.product_colors.map((pc) => Number(pc.price) || 0)
-      )
-      .reduce((sum, price) => sum + price, 0) || 0;
-
-  const columns = [
-    {
-      title: "Image",
-      dataIndex: "firstImage",
-      key: "firstImage",
-      render: (image, record) => (
-        <Image src={`${apiurl}${image}`} alt="Product" width={80} />
-      ),
-    },
-    {
-      title: "Details",
-      dataIndex: "itemname",
-      key: "itemname",
-      render: (text, record) => (
-        <div>
-          <strong>{record.itemname}</strong>
-        </div>
-      ),
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (text, record) => (
-        <div>
-          <strong>
-            ₹{record.price}/- Per {record.type === "product" ? "unit" : "meter"}
-          </strong>
-        </div>
-      ),
-    },
-  ];
+  // the whole set: each item once, at the price shown on its tile
+  const prices = result.map((record) => Number(record.price)).filter(Boolean);
+  const minPrice = Math.min(...prices);
+  const totalPrice = prices.reduce((sum, price) => sum + price, 0);
 
   const [imgno, setImgno] = useState(0);
 
@@ -134,102 +89,84 @@ const SpecificCombinationsPage = () => {
     }
   };
 
-  return (
+  const name = singlecombination?.combination_name;
+  const description = singlecombination?.description || "No description available";
+  const rows = specRows(description);
 
-    <div className="products-page" style={{ position: "relative" }}>
+  return (
+    <div className="pdp">
       {singlecombinationloading && (
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            backgroundColor: "white",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 999,
-          }}
-        >
+        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(255, 255, 255, 0.65)" }}>
           <Loader />
         </div>
       )}
-      <img
-        src={banner}
-        alt="banner"
-        className="combinationBanner"
-        style={{ width: "100vw" }}
-      />
-      <div className="singlecombination_container">
-        <div className="images_arrow">
-          <div className="images_container">
-            {arrayimgs?.map((img, index) => (
-              <img
-                key={index}
-                src={`${apiurl}${img}`}
-                className={`nav_imgs ${imgno === index ? "selected_img" : ""}`}
-                alt={`Nav ${index}`}
-                onClick={() => handleimges(index)}
-              />
-            ))}
-          </div>
+      {singlecombination ? (
+        <div className="pdp-main">
+          <Gallery
+            alt={name}
+            apiurl={apiurl}
+            images={arrayimgs || []}
+            imageIndex={imgno}
+            onImage={handleimges}
+            onPrev={handleUparrow}
+            onNext={handleDownarrow}
+          />
+          <div className="pdp-info">
+            <nav className="pdp-crumb" aria-label="Breadcrumb">
+              <Link to="/combinations">Combinations</Link> / <span>{name}</span>
+            </nav>
+            <h1>{name}</h1>
+            {prices.length > 0 && (
+              <div className="pdp-price">
+                <strong>
+                  Rs: {minPrice} - {totalPrice}
+                </strong>
+                <span>price range</span>
+              </div>
+            )}
 
-          <div className="arrows_container">
-            <img
-              src={uparrow}
-              className="arrowimages"
-              onClick={handleUparrow}
-            />
-            <img
-              src={downarrow}
-              className="down_arrow arrowimages"
-              onClick={handleDownarrow}
-            />{" "}
+            {result.length > 0 && (
+              <section className="pdp-items">
+                <h2>In this combination</h2>
+                <ul>
+                  {result.map((record) => (
+                    <li key={record.key}>
+                      <a href={`/${record.type}s/${record.id}`}>
+                        <img src={`${apiurl}${record.firstImage}`} alt="" />
+                        <b>{record.firstColor}</b>
+                        <small>{record.itemname}</small>
+                        <strong>
+                          Rs: {record.price}
+                          <span> / {record.type === "product" ? "unit" : "meter"}</span>
+                        </strong>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className="pdp-description">
+              <h2>Product details</h2>
+              {rows ? (
+                <dl>
+                  {rows.map(([label, value], index) => (
+                    <div key={index}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p>{description}</p>
+              )}
+            </section>
           </div>
         </div>
-        {singlecombination ? (
-          <div className="singlecombination_content">
-            <div className="singlecombination_left">
-              <div className="singlecombination_image">
-                <img
-                  src={`${apiurl}${singlecombination.images?.[imgno]?.image}`}
-                  alt={singlecombination.combination_name}
-                />
-              </div>
-            </div>
-            <div className="singlecombination_table">
-              <div className="singlecombination_details">
-                <h1>{singlecombination.combination_name}</h1>
-                <pre>
-                  {singlecombination.description || "No description available"}
-                </pre>
-                <h3>
-                  Price Range: ₹{minPrice} - ₹{totalPrice}
-                </h3>
-              </div>
-              <Table
-                showHeader={false}
-                className="Combination_items_table"
-                dataSource={result}
-                columns={columns}
-                pagination={false}
-                onRow={(record) => ({
-                  onClick: () => {
-                    window.location.href = `/${record.type}s/${record.id}`;
-                  },
-                  style: { cursor: "pointer" },
-                })}
-              />
-            </div>
-          </div>
-        ) : (
-          <p>Loading combination details...</p>
-        )}
-      </div>
-      
+      ) : (
+        <p style={{ textAlign: "center" }}>Loading combination details...</p>
+      )}
     </div>
-
   );
 };
 

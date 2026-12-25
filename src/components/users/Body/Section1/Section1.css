@@ -1,10 +1,18 @@
+/* new palette and fonts, scoped to the hero */
+.section1 {
+	--color-primary: #c2255c;
+	--color-primary-dark: #9d1b49;
+	--color-ink: #221b1e;
+}
+
+.section1, .section1 * { font-family: "Figtree", system-ui, sans-serif; }
+.section1 .heading-text, .section1 .heading-text * { font-family: "Fraunces", Georgia, serif; }
+
 .section1 {
   padding: 0px;
   cursor: pointer;
   margin: 0px;
   position: relative;
-  background-color: #fff;
-  padding-bottom: 32px;
 
   .section-text {
     position: absolute;
@@ -14,10 +22,9 @@
     transform: translateY(-50%);
 
     .heading-text {
-      font-family: "Open Sans";
       font-size: 3rem;
-      font-weight: 200;
-      color: #3f4751;
+      font-weight: 400;
+      color: var(--color-ink);
       /*  */
 
       span {
@@ -63,20 +70,17 @@
 
 .section1 .sale-banner {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   height: auto;
   margin: 0 auto;
   padding: 0;
+  aspect-ratio: auto;
   overflow: visible;
 }
 
 .section1 .sale-banner__image {
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: auto;
-  max-height: 92vh;
-  object-fit: contain;
   display: block;
 }
 
@@ -86,25 +90,20 @@
   left: 56%;
   bottom: 3%;
   transform: translateX(-50%);
-
-  /* Using vw ensures the button scales exactly linearly with the banner image */
-  font-size: 0.85vw;
-  padding: 0.45vw 1.5vw;
-  font-weight: 500;
+  /* vw so the button scales with the banner artwork */
+  font-size: clamp(10px, 1vw, 15px);
+  padding: 0.6em 2em;
+  font-weight: 600;
   white-space: nowrap;
-  /* Prevents text wrapping from changing button shape */
-
-  background-color: #FFB6C1;
-  color: black;
-  border: 0.15vw solid #FFB6C1;
-  border-radius: 0.5vw;
+  background: var(--color-primary);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
   cursor: pointer;
-
-  transition: transform 0.2s ease;
 }
 
 .section1 .sale-banner__cta:hover {
-  transform: translateX(-50%) scale(1.02);
+  background: var(--color-primary-dark);
 }
 
 /* ===== HOME BANNER (UNCHANGED) ===== */
@@ -134,15 +133,13 @@
     font-size: 48px;
     display: none;
     font-weight: 600;
-    font-family: var(--font-family-secondary);
-
+    
     span {
       font-weight: 100;
     }
 
     button {
-      font-family: var(--font-family-secondary);
-      width: max-content;
+            width: max-content;
       padding: 8px 24px;
       font-size: 18px;
       cursor: pointer;
@@ -200,85 +197,23 @@
   }
 }
 
-@media (max-width: 540px) {
-  .section1 {
-    .section-text {
-      max-width: 50vw;
-      top: 40%;
-      left: 9%;
-    }
-
-
-
-
-    .sale-banner__cta {
-      /* Scale down to counteract browser minimum font-size limits on mobile */
-      font-size: 8px;
-      padding: 0.8vw 4vw;
-      min-width: 110px;
-      transform: translateX(-50%) scale(0.8);
-      transform-origin: bottom center;
-    }
-  }
-
-
-
-}
-
-@media (max-width: 420px) {
-  .section1 {
-
-
-    .sale-banner__cta {
-      font-size: 8px;
-      padding: 1vw 5vw;
-      min-width: 120px;
-      transform: translateX(-50%) scale(0.65);
-      transform-origin: bottom center;
-    }
-
-    /* Optional: prevent hover zoom on mobile */
-    .sale-banner__cta:hover {
-      transform: translateX(-50%) scale(0.65);
-    }
-
-    .section-text {
-      top: 41%;
-      left: 8%;
-
-      .heading-text {
-        font-size: 14px;
-      }
-
-      .subtext-section {
-        font-size: 10px;
-        margin-top: 6px;
-
-        span {
-          font-size: 12px;
-        }
-      }
-
-      .section-button {
-        margin-top: 8px;
-
-        button {
-          margin-top: 0px;
-          background-color: transparent;
-          border: 2px solid var(--color-primary);
-          color: var(--color-primary);
-          border-radius: 8px;
-          padding: 3px 7px;
-          font-size: 13px;
-        }
-      }
-    }
-  }
-}
-
 .main-home-body {
   display: flex;
   flex-direction: column;
   gap: 24px;
   background-color: #fff;
+}
+/* phones: the whole banner is clickable, and the button would hide the terms line in the artwork */
+@media (max-width: 540px) {
+  .section1 .sale-banner__cta {
+    display: none;
+  }
+}
+
+/* phones: keep the overlaid text inside the short banner */
+@media (max-width: 540px) {
+  .section1 .section-text { top: 50%; left: 6%; max-width: 56%; }
+  .section1 .section-text .heading-text { font-size: clamp(14px, 4.6vw, 24px); line-height: 1.25; }
+  .section1 .section-text .subtext-section { font-size: 9px; line-height: 1.35; margin-top: 6px; }
+  .section1 .section-text .subtext-section span { font-size: 10px; }
 }

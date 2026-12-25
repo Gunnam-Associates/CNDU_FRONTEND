@@ -61,7 +61,7 @@ export default function FirstAniversarySale({ where }) {
                   e.target.dataset.fallbackApplied = true;
                 }
               }}
-              alt="CNDU Fabrics — Shop sarees and fabrics"
+              alt="CNDU Fabrics: Shop sarees and fabrics"
               className="sale-banner__image"
               fetchpriority="high"
               width={isBetween ? undefined : "1200"}

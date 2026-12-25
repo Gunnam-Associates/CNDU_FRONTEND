@@ -4,7 +4,6 @@ import { Tabs, Button, Form, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { changePassword } from "../../../store/password/passwordSlice";
 import { useNavigate } from "react-router-dom";
-import Heading from "../Heading/Heading";
 
 const PasswordTab = () => {
   const [form] = Form.useForm();
@@ -53,7 +52,7 @@ const PasswordTab = () => {
   return (
     <>
     <div className="change-pass-form">
-    <Heading>ChangePassword</Heading>
+    <h2>Change password</h2>
 
       <div>
         <Form

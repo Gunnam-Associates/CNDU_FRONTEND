@@ -516,7 +516,7 @@ export default function AdminCoupons() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="max_discount_cap" label="Max Cap (₹) — % only">
+                <Form.Item name="max_discount_cap" label="Max Cap (₹), % only">
                   <InputNumber min={0} style={{ width: "100%" }} placeholder="e.g. 500" />
                 </Form.Item>
               </Col>

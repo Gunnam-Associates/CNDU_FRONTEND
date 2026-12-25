@@ -1,0 +1,515 @@
+/* Single product page. Everything is scoped to .pdp. */
+.pdp {
+  --brand: #c2255c;
+  --ink: #221b1e;
+  --muted: #6e6267;
+  --line: #e9e2e4;
+  color: var(--ink);
+  padding-top: 24px;
+}
+.pdp,
+.pdp * {
+  font-family: "Figtree", "Open Sans", sans-serif;
+}
+.pdp .pdp-main {
+  display: grid;
+  /* the photo is 3:4, so capping its width keeps it on screen */
+  grid-template-columns: 72px minmax(0, clamp(360px, calc((100vh - 220px) * 0.75), 520px)) minmax(0, 520px);
+  /* the first row is as tall as the photo; the details column runs past it */
+  grid-template-rows: auto 1fr;
+  justify-content: center;
+  align-items: start;
+  column-gap: 22px;
+  width: 94%;
+  margin: 0 auto;
+}
+.pdp button {
+  cursor: pointer;
+}
+.pdp button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.pdp button:focus-visible,
+.pdp summary:focus-visible,
+.pdp a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.pdp .pdp-thumbs {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: stretch;
+  height: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pdp .pdp-thumbs .pdp-thumb {
+  flex: 0 1 92px; /* shrinks so five and both arrows fit beside the photo */
+  min-height: 52px;
+  width: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: #f5f1f2;
+}
+.pdp .pdp-thumbs .pdp-more {
+  flex: 0 0 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.pdp .pdp-thumbs .pdp-thumb[aria-current] {
+  border-color: var(--brand);
+}
+.pdp img {
+  display: block;
+}
+.pdp .pdp-thumbs img,
+.pdp .pdp-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.pdp .pdp-photo {
+  grid-area: 1 / 2;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f5f1f2;
+}
+.pdp .pdp-photo.is-out img {
+  opacity: 0.5;
+}
+.pdp .pdp-prev,
+.pdp .pdp-next {
+  position: absolute;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  transform: translateY(-50%);
+}
+.pdp .pdp-prev { left: 10px; }
+.pdp .pdp-next { right: 10px; }
+
+.pdp .pdp-info {
+  grid-area: 1 / 3 / 3 / 4;
+  min-width: 0;
+}
+.pdp .pdp-crumb {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pdp .pdp-crumb a {
+  color: inherit;
+}
+.pdp h1,
+.pdp .pdp-related h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+}
+.pdp h1 {
+  margin: 4px 0;
+  font-size: clamp(24px, 3vw, 32px);
+  overflow-wrap: anywhere;
+}
+.pdp .pdp-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.pdp .pdp-price strong {
+  color: var(--brand);
+  font-size: 26px;
+}
+.pdp .pdp-price s,
+.pdp .pdp-price span,
+.pdp .pdp-rating > span,
+.pdp .pdp-delivery {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pdp .pdp-out {
+  color: #b3261e;
+  font-weight: 600;
+}
+.pdp .pdp-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pdp .pdp-rating .ant-rate {
+  font-size: 15px;
+}
+.pdp .pdp-rating .ant-rate-star-zero .ant-rate-star-first,
+.pdp .pdp-rating .ant-rate-star-zero .ant-rate-star-second,
+.pdp .pdp-rating .ant-rate-star-half .ant-rate-star-second {
+  color: #ddd5d8;
+}
+.pdp .pdp-label {
+  margin-top: 18px;
+  font-weight: 600;
+}
+.pdp .pdp-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 4px;
+}
+.pdp .pdp-colors button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.pdp .pdp-colors button.is-multi {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+.pdp .pdp-colors button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--brand);
+}
+.pdp .pdp-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.pdp .pdp-sizechart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pdp .pdp-sizechart:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.pdp .pdp-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pdp .pdp-sizes button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+}
+.pdp .pdp-sizes button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.pdp .pdp-buy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.pdp .pdp-qty {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.pdp .pdp-qty button {
+  width: 40px;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+.pdp .pdp-qty input {
+  width: 46px;
+  border: 0;
+  outline-offset: 2px;
+  text-align: center;
+  font-size: 16px;
+  -moz-appearance: textfield;
+}
+.pdp .pdp-qty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.pdp .pdp-buy .pdp-add {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: 24px;
+  background: var(--brand);
+  font-weight: 600;
+}
+.pdp .pdp-buy .pdp-add:hover {
+  background: #9d1b49;
+}
+.pdp .pdp-heart {
+  flex: 0 0 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand);
+  font-size: 20px;
+}
+.pdp .pdp-delivery {
+  margin: 10px 0 0;
+}
+.pdp .pdp-items {
+  margin-top: 20px;
+}
+.pdp .pdp-items h2 {
+  margin: 0 0 10px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pdp .pdp-items ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pdp .pdp-items a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.pdp .pdp-items img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #f5f1f2;
+  object-fit: cover;
+  object-position: top;
+}
+.pdp .pdp-items a:hover img {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+.pdp .pdp-items b,
+.pdp .pdp-items small,
+.pdp .pdp-items strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.pdp .pdp-items b {
+  font-weight: 600;
+}
+.pdp .pdp-items small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pdp .pdp-items strong {
+  margin-top: 2px;
+  color: var(--brand);
+}
+.pdp .pdp-items strong span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 767px) {
+  .pdp .pdp-items ul {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+}
+.pdp .pdp-description p {
+  white-space: pre-wrap;
+}
+.pdp .pdp-description {
+  margin-top: 22px;
+  overflow-wrap: anywhere;
+}
+.pdp .pdp-description h2 {
+  margin: 0 0 6px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pdp .pdp-description dl {
+  margin: 0;
+}
+.pdp .pdp-description dl > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pdp .pdp-description dt {
+  color: var(--muted);
+}
+.pdp .pdp-description dt::first-letter {
+  text-transform: uppercase;
+}
+.pdp .pdp-description dd {
+  margin: 0;
+  font-weight: 500;
+}
+.pdp .pdp-promises {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pdp .pdp-promises li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+.pdp .pdp-promises li + li {
+  border-left: 1px solid var(--line);
+}
+.pdp .pdp-promises img {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #fbeef3;
+}
+
+/* the popup is rendered outside .pdp */
+.pdp-size-modal,
+.pdp-size-modal * {
+  font-family: "Figtree", "Open Sans", sans-serif;
+}
+.pdp-size-modal .ant-modal-content {
+  border-radius: 16px;
+}
+.pdp-size-modal img {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  margin: 12px auto;
+  object-fit: contain;
+}
+.pdp-size-modal .pdp-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 1px solid #c2255c;
+  border-radius: 21px;
+  background: #fff;
+  color: #c2255c;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pdp-size-modal .pdp-download:hover {
+  background: #c2255c;
+  color: #fff;
+}
+
+.pdp .pdp-video {
+  display: block;
+  width: min(94%, 720px);
+  aspect-ratio: 16 / 9;
+  margin: 40px auto 0;
+  border: 0;
+  border-radius: 12px;
+}
+.pdp .pdp-related {
+  width: 94%;
+  max-width: 1800px;
+  min-height: 0;
+  margin: 48px auto 0;
+  padding: 0;
+}
+.pdp .pdp-related h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+.pdp .pdp-related .ant-pagination {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 1023px) {
+  .pdp .pdp-main {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .pdp .pdp-thumbs .pdp-thumb {
+    width: 56px;
+    flex-basis: 72px;
+  }
+}
+
+/* phones: one column, and the buy row stays at the bottom of the screen */
+@media (max-width: 767px) {
+  .pdp {
+    padding-top: 12px;
+  }
+  .pdp .pdp-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .pdp .pdp-photo { order: 1; }
+  .pdp .pdp-thumbs {
+    order: 2;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+  }
+  .pdp .pdp-thumbs .pdp-thumb { flex: 0 1 56px; min-width: 0; min-height: 0; height: 72px; }
+  .pdp .pdp-thumbs .pdp-more { flex: 0 0 24px; height: 72px; }
+  .pdp .pdp-thumbs .pdp-more .anticon { transform: rotate(-90deg); }
+  .pdp .pdp-info { order: 3; }
+  .pdp .pdp-buy {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    margin: 0;
+    padding: 10px 3% calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: #fff;
+    justify-content: flex-end;
+  }
+  body:has(.pdp) {
+    padding-bottom: 72px;
+  }
+}

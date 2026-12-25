@@ -7,19 +7,7 @@ import {
   fetchBlouses,
   fetchOfferProducts,
 } from "../../../store/productsSlice";
-import productpageBanner from "./productpageBanner.png";
-import uparrow from "./images/uparrow.svg";
-import downarrow from "./images/uparrow.svg";
-import { Link } from "react-router-dom";
-import { Breadcrumb, Rate, Button } from "antd";
-import secureicon from "./images/SecurepaymentIcon.svg";
-import sizefit from "./images/sizefit.svg";
-import shipping from "./images/shipping.svg";
-import returns from "./images/returns.svg";
-import { Card, Pagination } from "antd";
-import { HeartOutlined, HeartFilled } from "@ant-design/icons";
 import { message } from "antd";
-import Heading from "../Heading/Heading";
 import {
   addCartItem,
   fetchCartItems,
@@ -31,13 +19,9 @@ import {
   removeWishlistItem,
 } from "../../../store/wishListSlice";
 
-import "./SpecificProductpage.css";
+import ProductView from "../product/ProductView";
 import FetchCostEstimates from "../cards/Estimations";
 import Loader from "../../Loader/Loader";
-import FirstAniversarySale from "../Body/Section1/FirstAniversarySale";
-import { ShoppingCart } from "lucide-react";
-
-const { Meta } = Card;
 
 const SpecificProductpage = () => {
   const { pagetype, id } = useParams();
@@ -277,14 +261,7 @@ const SpecificProductpage = () => {
 
   const [inputQuantity, setinputQuantity] = useState(1);
 
-  const [currentPage, setCurrentPage] = useState(1);
   const [Sarees, SetSarees] = useState(null);
-
-  const pageSize = 4;
-
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-  };
 
   useEffect(() => {
     const pros = products?.filter((product) => {
@@ -294,12 +271,6 @@ const SpecificProductpage = () => {
     SetSarees(pros);
   }, [products,singleSaree]);
 
-  const displayedProducts = Sarees?.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
-
-  console.log("displayedProducts",displayedProducts)
   const { apiurl, access_token, userRole } = useSelector((state) => state.auth);
 
   const handleUparrow = () => {
@@ -488,532 +459,73 @@ const SpecificProductpage = () => {
     setSelectedSize(size);
   };
 
+  // sold out colours can only be bought as a pre-booking
+  const soldOut = colorStock <= 0;
+  const prebook = soldOut && isColorPrebook && colorPrebookStock > 0;
+
+  const sizes = pagetype == "dresses" && colorObj?.size != null && colorObj?.size != "" && (
+    <>
+      <div className="pdp-label">Size: {selectedSize}</div>
+      <div className="pdp-sizes">
+        {sizesOfEachColor?.map((obj, index) => (
+          <button
+            type="button"
+            key={index}
+            aria-pressed={selectedSize == obj?.size && obj?.sizecolorid == productColorId}
+            onClick={() => handleSizeClick(obj?.size, obj?.sizecolorid)}
+          >
+            {obj?.size}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
+  const relatedUrl = (product) =>
+    product?.category?.name.toLowerCase() === "sarees"
+      ? `/products/${product?.id}`
+      : `/${product?.category?.name.toLowerCase()}/${product?.id}`;
+
+  if (isLoading) {
+    return (
+      <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(255, 255, 255, 0.65)" }}>
+        <Loader />
+      </div>
+    );
+  }
+
   return (
-    <div className="specific_product_page">
-      {isLoading ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "60%",
-            backgroundColor: "rgba(255, 255, 255, 0.8)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 9999,
-          }}
-        >
-          <Loader />
-        </div>
-      ) : (
-        <>
-        
-          <div className="banner-container">
-            <img
-              src={productpageBanner}
-              alt="products"
-              className="productpageBanner"
-            />
-            <div className="banner-overlay">
-              <Breadcrumb
-                className="banner-breadcrumb"
-                separator=">"
-                items={[
-                  {
-                    title: (
-                      <Link to={`/${pagetype}`}>
-                        {pagetype.charAt(0).toUpperCase() + pagetype.slice(1)}
-                      </Link>
-                    ),
-                  },
-                  {
-                    title: <span>{singleSaree?.name || "Details"}</span>,
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="product_imgs_detail_container">
-            <div className="right-main">
-              <div className="imgs_navigator">
-                <div className="only_img">
-                  {arrayimgs.map((img, index) => (
-                    <img
-                      key={index}
-                      src={`${apiurl}${img}`}
-                      className={`nav_imgs ${
-                        imgno === index ? "selected_img" : ""
-                      }`}
-                      alt={`Nav ${index}`}
-                      onClick={() => handleimges(index)}
-                    />
-                  ))}
-                </div>
-
-                <div className="arrows">
-                  <img alt="arrow" src={uparrow} onClick={handleUparrow} />
-                  <img
-                    alt="arrow"
-                    className="rotate-img"
-                    src={downarrow}
-                    onClick={handleDownarrow}
-                  />
-                </div>
-              </div>
-              <div className="spec-prod-img">
-                {wishlistmatchedProductColorIds.includes(productColorId) ? (
-                  <>
-                    <img
-                      src={`${apiurl}${arrayimgs[imgno]}`}
-                      alt="productimage"
-                      className="pro_image"
-                      style={{
-                        opacity: colorStock <= 0 ? 0.5 : 1,
-                      }}
-                    />
-                    <Button
-                      className="sp-prd-heartbtn"
-                      style={{ backgroundColor: "gray" }}
-                      onClick={handleWishList}
-                    >
-                      <HeartFilled style={{ color: "red" }} />
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <img
-                      src={`${apiurl}${arrayimgs[imgno]}`}
-                      alt="productimage"
-                      className="pro_image"
-                      style={{
-                        opacity: colorStock <= 0 ? 0.5 : 1,
-                      }}
-                    />
-                    <Button
-                      className="sp-prd-heartbtn"
-                      style={{ backgroundColor: "gray" }}
-                      onClick={handleWishList}
-                    >
-                      <HeartOutlined style={{ color: "red" }} />
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="details_container">
-
-              <h2 className="heading">{singleSaree.name}</h2>
-              {singleSaree?.product_colors &&
-                singleSaree?.product_colors.length > 0 && (
-                  <div>
-                    {productColorDiscount < productColorPrice &&
-                    !(productColorDiscount == 0) ? (
-                      <div style={{ marginBottom: "10px" }}>
-                        <h2
-                          className="heading"
-                          style={{
-                            textDecoration: "line-through",
-                            color: "red",
-                            marginRight: "8px",
-                          }}
-                        >
-                          ₹{Number(productColorPrice)}
-                        </h2>
-                        <h2
-                          className="heading"
-                          style={{ display: "inline", color: "green" }}
-                        >
-                          {" "}
-                          ₹{Number(productColorDiscount)}
-                          <span style={{ marginLeft: "10px" }}> per unit</span>
-                        </h2>
-                      </div>
-                    ) : (
-                      <h2 className="heading">
-                        ₹{Number(productColorPrice)} <span>per unit</span>
-                      </h2>
-                    )}
-                  </div>
-                )}
-              {colorStock <= 0 ? (
-                <div
-                  style={{
-                    marginBottom: "20px",
-                    fontWeight: "600",
-                    color: "red",
-                    fontSize: "x-large",
-                  }}
-                >
-                  {singleSaree?.product_colors?.length > 1
-                    ? "color out of stock"
-                    : "out of stock"}
-                </div>
-              ) : (
-                ""
-              )}
-              <div className="rating_and_comments">
-                <div className="rating">
-                  <Rate
-                    disabled
-                    allowClear={false}
-                    value={singleSaree?.avg_rating || 0}
-                    className="no-hover-rate"
-                  />
-
-                  <h3>{singleSaree?.total_reviews || 0} Reviews</h3>
-                </div>
-              </div>
-
-              <h2 className="colors_heading">Colours Available</h2>
-              <div
-                className="colors_container"
-                style={{ display: "flex", gap: "10px" }}
-              >
-                {singleSaree?.product_colors &&
-                  Array.from(
-                    new Map(
-                      singleSaree?.product_colors.map((obj) => [
-                        obj.color.id,
-                        obj,
-                      ])
-                    ).values()
-                  ).map((obj) => (
-                    <div
-                      key={obj.color.id}
-                      onClick={() => handleColorSelect(obj.color.id)}
-                      style={{
-                        width: "30px",
-                        height: "30px",
-                        backgroundColor: obj?.color?.hexcode,
-                        cursor: "pointer",
-                        borderRadius: "50px",
-                        border:
-                          selectedColorid === obj.color.id
-                            ? "2px solid #F24C88"
-                            : "",
-                      }}
-                    >
-                      {}
-                    </div>
-                  ))}
-              </div>
-              {pagetype == "dresses" &&
-                colorObj?.size != null &&
-                colorObj?.size != "" && (
-                  <div style={{ marginTop: "20px" }}>
-                    <strong>Size:{selectedSize}</strong>
-                    <h4>Available Sizes:</h4>
-                    <div style={{ display: "flex", gap: "10px" }}>
-                      {sizesOfEachColor?.map((obj, index) => (
-                        <div
-                          key={index}
-                          onClick={() =>
-                            handleSizeClick(obj?.size, obj?.sizecolorid)
-                          }
-                          style={{
-                            padding: "10px",
-                            border: "1px solid #ccc",
-                            borderRadius: "5px",
-                            cursor: "pointer",
-                            backgroundColor:
-                              selectedSize == obj?.size &&
-                              obj?.sizecolorid == productColorId
-                                ? "black"
-                                : "#f9f9f9",
-                            color:
-                              selectedSize == obj?.size &&
-                              obj?.sizecolorid == productColorId
-                                ? "white"
-                                : "black",
-                          }}
-                        >
-                          {obj?.size}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-              <div className="estimated-delivery-container">
-                <h3>
-                  <strong>Estimated Delivery :</strong>
-                </h3>
-                <h3>Within 7-10 Days</h3>
-              </div>
-              {}
-              <div className="cart_quentity">
-                {colorStock <= 0 ? (
-                  isColorPrebook && colorPrebookStock > 0 ? (
-                    <>
-                      <Button
-                        className="cart_but"
-                        onClick={handleAddtoCart}
-                        loading={addCartItemloading}
-                      >
-                        <ShoppingCart
-                          size={18}
-                          style={{ marginRight: "8px", color: "white" }}
-                        />
-                        Pre-Booking
-                      </Button>
-
-                      <div
-                        className="quentity_but"
-                        style={{ display: "flex", alignItems: "center" }}
-                      >
-                        <Button
-                          className="dec_but"
-                          onClick={decreaseQuantity}
-                          disabled={inputQuantity <= 1}
-                        >
-                          -
-                        </Button>
-                        <input
-                          className="inputQuantity"
-                          type="number"
-                          step={1}
-                          value={inputQuantity}
-                          onChange={handleQuentityInputprebook}
-                        />
-
-                        <Button
-                          className="inc_but"
-                          onClick={increaseprebookquantity}
-                          disabled={inputQuantity > colorPrebookStock}
-                        >
-                          +
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    ""
-                  )
-                ) : (
-                  <>
-                    <Button
-                      className="cart_but"
-                      onClick={handleAddtoCart}
-                      loading={addCartItemloading}
-                    >
-                      <ShoppingCart
-                        size={18}
-                        style={{ marginRight: "8px", color: "white" }}
-                      />
-                      Add to cart
-                    </Button>
-                    <div
-                      className="quentity_but"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Button
-                        className="dec_but"
-                        onClick={decreaseQuantity}
-                        disabled={inputQuantity <= 1}
-                      >
-                        -
-                      </Button>
-                      <input
-                        className="inputQuantity"
-                        type="number"
-                        step={1}
-                        value={inputQuantity}
-                        onChange={handleQuentityInput}
-                      />
-
-                      <Button
-                        className="inc_but"
-                        onClick={increaseQuantity}
-                        disabled={inputQuantity >= 1000}
-                      >
-                        +
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </div>
-              <div className="product_description">
-                <h2>Description</h2>
-                <div
-                  className="desc-content"
-                  dangerouslySetInnerHTML={{
-                    __html: singleSaree.description,
-                  }}
-                ></div>
-                <div></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="product_description_video">
-            <div className="product_description_container">
-              <div className="product_meta_desc">
-                <div className="product_d">
-                  <img src={secureicon} alt="secure" />
-                  <h2 style={{ fontSize: "1.2em", textAlign: "center" }}>
-                    Secure payment
-                  </h2>
-                </div>
-                <div className="product_d" style={{ borderRight: "none" }}>
-                  <img src={sizefit} alt="sizefit" />
-                  <h2 style={{ fontSize: "1.2em", textAlign: "center" }}>
-                    Perfect Size & Fit
-                  </h2>
-                </div>
-                <div
-                  className="product_d"
-                  style={{ borderLeft: "none", borderBottom: "none" }}
-                >
-                  <img src={shipping} alt="shipping" />
-                  <h2 style={{ fontSize: "1.2em", textAlign: "center" }}>
-                    Faster Delivery
-                  </h2>
-                </div>
-                <div
-                  className="product_d"
-                  style={{ borderRight: "none", borderBottom: "none" }}
-                >
-                  <img src={returns} alt="returns" />
-                  <h2 style={{ fontSize: "1.2em", textAlign: "center" }}>
-                    2 Day Return
-                  </h2>
-                </div>
-              </div>
-            </div>
-            <iframe
-              className="video"
-              src={`https://www.youtube.com/embed/${videoId}`}
-              style={{
-                borderRadius: "10px",
-                width: "100%",
-                maxWidth: "420px",
-                height: "315px",
-              }}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              title="YouTube video"
-            ></iframe>
-          </div>
-          <div>
-						{ displayedProducts?.length>0 &&  <div className="related-products-container">
-              <Heading>Related Products</Heading>
-              <div className="related-products-list">
-                {displayedProducts?.map((product) => {
-                  const firstColorImage =
-                    product.product_colors?.[0]?.images?.[0]?.image ||
-                    product.image;
-                  const firstPrice = product?.product_colors?.[0]?.price;
-                  const productUrl =
-                    product?.category?.name.toLowerCase() === "sarees"
-                      ? `/products/${product?.id}`
-                      : `/${product?.category?.name.toLowerCase()}/${
-                          product?.id
-                        }`;
-
-                  return (
-                    <div className="specificproductpage_related_products">
-                      <Card
-                        bordered={false}
-                        className="related-products-item"
-                        cover={
-                          <Link
-                          to={productUrl}
-                          >
-                            <img
-                              alt={product.name}
-                              src={`${apiurl}${firstColorImage}`}
-                              style={{
-                                cursor: "pointer",
-                                width: "100%",
-                                borderRadius: "10px",
-                                objectFit: "cover",
-                                height: "360px",
-                                objectPosition: "top",
-                              }}
-                            />
-                          </Link>
-                        }
-                      >
-                        <div className="product-info">
-                          <Meta
-                            title={
-                              <Link
-                                to={productUrl}
-                                style={{
-                                  color: "inherit",
-                                  textDecoration: "none",
-                                  display: "inline-block",
-                                  whiteSpace: "nowrap",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  maxWidth: "260px",
-                                }}
-                              >
-                                {product.name?.length > 24
-                                  ? `${product.name.substring(0, 24)}...`
-                                  : product.name}
-                              </Link>
-                            }
-                            description={
-                              <div className="prod-desc">
-                                <div>In stock</div>
-                                <Button
-                                  type="primary"
-                                  style={{
-                                    width: "45%",
-                                    backgroundColor: "#F6F6F6",
-                                    color: "#3C4242",
-                                  }}
-                                >
-                                  Rs: {firstPrice}
-                                </Button>
-                              </div>
-                            }
-                          />
-                        </div>
-                      </Card>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <Pagination
-                current={currentPage}
-                total={Sarees?.length}
-                pageSize={pageSize}
-                onChange={handlePageChange}
-                className="custom-pagination"
-                style={{ marginTop: "20px", marginBottom: "20px" }}
-                itemRender={(page, type, originalElement) => {
-                  if (type === "prev") {
-                    return (
-                      <img
-                        src="/Paginationleftarrow.svg"
-                        alt="Previous"
-                        style={{ width: "20px" }}
-                      />
-                    );
-                  }
-                  if (type === "next") {
-                    return (
-                      <img
-                        src="/Paginationrightarrow.svg"
-                        alt="Next"
-                        style={{ width: "20px" }}
-                      />
-                    );
-                  }
-                  return originalElement;
-                }}
-              />
-            </div>}
-          </div>
-        </>
-      )}
-    </div>
+    <ProductView
+      crumb={{ to: `/${pagetype}`, label: pagetype.charAt(0).toUpperCase() + pagetype.slice(1) }}
+      product={singleSaree}
+      unit="per unit"
+      apiurl={apiurl}
+      images={arrayimgs}
+      imageIndex={imgno}
+      onImage={handleimges}
+      onPrev={handleUparrow}
+      onNext={handleDownarrow}
+      price={productColorPrice}
+      discount={productColorDiscount}
+      soldOut={soldOut}
+      selectedColor={selectedColorid}
+      onColor={handleColorSelect}
+      sizes={sizes}
+      saved={wishlistmatchedProductColorIds.includes(productColorId)}
+      onWishlist={handleWishList}
+      quantity={inputQuantity}
+      step={1}
+      onDecrease={decreaseQuantity}
+      onIncrease={prebook ? increaseprebookquantity : increaseQuantity}
+      onInput={prebook ? handleQuentityInputprebook : handleQuentityInput}
+      increaseDisabled={prebook ? inputQuantity > colorPrebookStock : inputQuantity >= 1000}
+      buyLabel={soldOut ? prebook && "Pre-Booking" : "Add to cart"}
+      onBuy={handleAddtoCart}
+      busy={addCartItemloading}
+      videoId={videoId}
+      related={Sarees}
+      toRelated={relatedUrl}
+    />
   );
 };
 

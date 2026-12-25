@@ -53,6 +53,7 @@ export const AuthRoute = () => {
 		return (
 			<Navigate
 				to="/login"
+				replace
 				state={{ error: "Token expired. Please login again." }}
 			/>
 		);

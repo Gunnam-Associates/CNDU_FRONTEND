@@ -1,84 +1,14 @@
-.section4-container {
-	text-align: center;
-	width: 100%;
-	background-color: white;
-	border-radius: 10px;
-	height: max-content;
-	padding-bottom: 32px;
+.section4-container { padding: 48px 0; background: var(--color-tint); text-align: center; }
 
-	.whatwedologo {
-		width: 60px;
-	}
+.section4-container .whatwedo-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.section4-container .whatwedo-columns > div { padding: 0 48px; }
+.section4-container .whatwedo-columns > div + div { border-left: 1px solid #dcc3cc; }
+.section4-container h3 { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 23px; }
+.section4-container p { margin: 0; line-height: 1.6; color: var(--color-muted); }
 
-	.Whatwedo-Cards {
-		display: flex;
-		justify-content: space-evenly;
-		align-items: center;
-		flex-wrap: wrap;
-		margin: 0px auto;
-		margin-top: 24px;
-		gap: 20px;
-		max-width: 1200px;
-		box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
-		border-radius: 8px;
-	}
-
-	.card {
-		flex: 1;
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		padding: 30px;
-		border-radius: 8px;
-	}
-
-	.card img {
-		width: 50px;
-		height: auto;
-		margin-right: 20px;
-	}
-
-	.card-content {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		text-align: left;
-		padding-left: 20px;
-	}
-	.card h3 {
-		font-size: 20px;
-		margin: 10px 0;
-	}
-
-	.card p {
-		font-size: 16px;
-		color: #555;
-		margin-top: 5px;
-	}
-}
-
-@media (max-width: 540px) {
-	.section4-container {
-		.Whatwedo-Cards {
-			gap: 0px;
-			width: 90%;
-		}
-
-		.card {
-			width: 100%;
-			max-width: 100%;
-			padding: 16px;
-		}
-		.card-content {
-			padding-left: 10px;
-		}
-		.card h3 {
-			font-size: 16px;
-			margin: 8px 0;
-		}
-
-		.card p {
-			font-size: 14px;
-		}
-	}
+@media (max-width: 767px) {
+	.section4-container { padding: 36px 0; }
+	.section4-container .whatwedo-columns { grid-template-columns: 1fr; gap: 24px; }
+	.section4-container .whatwedo-columns > div { padding: 0; }
+	.section4-container .whatwedo-columns > div + div { border-left: 0; border-top: 1px solid #dcc3cc; padding-top: 24px; }
 }

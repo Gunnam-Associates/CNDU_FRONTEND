@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Form, Input, Button, Modal } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import Heading from "../Heading/Heading";
 import { fetchUserDetails, updateUserProfile } from "../../../store/userInfoSlice";
 
 const AccountTab = () => {
@@ -49,7 +48,7 @@ const AccountTab = () => {
 
   return (
     <div className="account-tab">
-      <Heading>Account Information</Heading>
+      <h2>Account information</h2>
       <Form
         form={form} // Bind the form instance
         layout="vertical"
