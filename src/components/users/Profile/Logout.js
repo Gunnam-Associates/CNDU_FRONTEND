@@ -11,7 +11,7 @@ const LogoutTab = () => {
 	// Function to handle logout action
 	const handleLogout = () => {
 		dispatch(logout());
-		navigate("/login");
+		navigate("/login", { replace: true });
 	};
 
 	return (

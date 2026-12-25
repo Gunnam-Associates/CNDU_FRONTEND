@@ -1,0 +1,26 @@
+.addr-modal, .addr-modal * { font-family: "Figtree", sans-serif; }
+.addr-modal .anticon { font-family: inherit; }
+.addr-modal .ant-modal-content { border-radius: 18px; padding: 22px; }
+.addr-modal .ant-modal-title { font: 500 22px/1.3 "Fraunces", serif; }
+.addr-modal .ant-form-item { margin-bottom: 14px; }
+.addr-modal .ant-form-item-label > label { font-size: 13px; font-weight: 600; color: #221b1e; }
+/* 16px stops iPhones zooming in on focus */
+.addr-modal .ant-input, .addr-modal .ant-select-selection-item { font-size: 16px; }
+.addr-modal .ant-input, .addr-modal .ant-select-single .ant-select-selector { border-radius: 10px; }
+.addr-modal input.ant-input, .addr-modal .ant-select-single { height: 44px; }
+.addr-modal .ant-input:focus, .addr-modal .ant-input:hover, .addr-modal .ant-select:hover .ant-select-selector { border-color: #c2255c !important; }
+.addr-modal .ant-input:focus { box-shadow: 0 0 0 2px #c2255c26; }
+
+.addr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.addr-row.addr-phone { grid-template-columns: 96px minmax(0, 1fr); }
+
+.addr-modal .ant-modal-footer { display: flex; gap: 10px; margin-top: 6px; }
+.addr-modal .ant-modal-footer .ant-btn { flex: 1; height: 46px; margin: 0; border-radius: 24px; font-weight: 700; }
+.addr-modal .ant-modal-footer .ant-btn-default:hover { border-color: #c2255c; color: #c2255c; }
+.addr-modal .ant-modal-footer .ant-btn-primary { background: #c2255c; box-shadow: none; }
+.addr-modal .ant-modal-footer .ant-btn-primary:hover { background: #9d1b49; }
+
+@media (max-width: 380px) {
+  .addr-row { grid-template-columns: 1fr; }
+  .addr-row.addr-phone { grid-template-columns: 82px minmax(0, 1fr); }
+}

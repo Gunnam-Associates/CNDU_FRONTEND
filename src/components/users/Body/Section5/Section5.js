@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import "./Section5.css";
 
-import Heading from "../../Heading/Heading";
+import "../home.css";
 import GoogleReviews from "../Reviews";
 import { useNavigate } from "react-router-dom";
-import plusandcross from './plusandcrosssymbol.png'
-import cndubg from '../bannerimages/cndubg.png'
 
 const Section5 = () => {
 	const navigate = useNavigate();
@@ -23,16 +21,24 @@ const Section5 = () => {
 	};
 
 	return (
-		<div className="Section5-wholediv cndubg" >
+		<div className="home-section Section5-wholediv">
 			<div className="sub-sec1">
-				<Heading>What people all over the world are saying about us</Heading>
+				<h2>What people all over the world are saying about us</h2>
 				<GoogleReviews />
 			</div>
 
-			<div className="sub-sec2">
-				<Heading>Frequently Asked Questions (FAQs)</Heading>
-				<div className="cardandquestions-container">
-					<div className="question-container">
+			<div className="home-wrap sub-sec2">
+				<div className="faq-intro">
+					<h2>Frequently Asked Questions (FAQs)</h2>
+					<h3>Do you have more questions?</h3>
+					<p>
+						Reach out to us with your queries, and our team will assist you
+						promptly. We're here to ensure you have all the information you
+						need.
+					</p>
+					<button type="button" onClick={()=>{navigate('/contact')}} className="faq-contact">Contact us</button>
+				</div>
+				<div className="question-container">
 						{[
 							"What types of fabrics do you offer?",
 							"Do you manufacture your own fabrics?",
@@ -46,14 +52,15 @@ const Section5 = () => {
 							"How can I stay updated with your latest collections and offers?",
 						].map((question, index) => (
 							<div className="question-box" key={index}>
-								<div className="question-header">
-									<h3>{question}</h3>
+								<h3 className="question-header">
 									<button
-										onClick={() => toggleQuestion(index)}
-										className="toggle-button">
-										{expandedQuestions[index] ? <img src={plusandcross} alt="Collapse answer" style={{rotate:"45deg"}}/> :<img src={plusandcross} alt="Expand answer"/>}
+										type="button"
+										aria-expanded={expandedQuestions[index]}
+										onClick={() => toggleQuestion(index)}>
+										{question}
+										<span aria-hidden="true">+</span>
 									</button>
-								</div>
+								</h3>
 								{expandedQuestions[index] && (
 									<div className="question-content">
 										<p>
@@ -77,17 +84,6 @@ const Section5 = () => {
 							</div>
 						))}
 					</div>
-					<div className="questions-card-container">
-						<img src="./Questionmarkicon.png" alt="Question Mark Icon" />
-						<h3 className="card-title">Do you have more questions?</h3>
-						<p className="card-text">
-							Reach out to us with your queries, and our team will assist you
-							promptly. We're here to ensure you have all the information you
-							need.
-						</p>
-						<button onClick={()=>{navigate('/contact')}} className="card-button" style={{cursor:'pointer'}}>Shoot a direct mail</button>
-					</div>
-				</div>
 			</div>
 
 			{/* <div className="sub-sec3">
@@ -105,8 +101,6 @@ const Section5 = () => {
 					</div>
 				</div>
 			</div> */}
-
-			<div className="sub-sec4"></div>
 		</div>
 	);
 };

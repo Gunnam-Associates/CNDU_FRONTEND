@@ -1,10 +1,18 @@
+/* new palette and fonts, scoped to the hero */
+.section1 {
+	--color-primary: #c2255c;
+	--color-primary-dark: #9d1b49;
+	--color-ink: #221b1e;
+}
+
+.section1, .section1 * { font-family: "Figtree", system-ui, sans-serif; }
+.section1 .heading-text, .section1 .heading-text * { font-family: "Fraunces", Georgia, serif; }
+
 .section1 {
   padding: 0px;
   cursor: pointer;
   margin: 0px;
   position: relative;
-  background-color: #fff;
-  padding-bottom: 32px;
 
   .section-text {
     position: absolute;
@@ -14,10 +22,9 @@
     transform: translateY(-50%);
 
     .heading-text {
-      font-family: "Open Sans";
       font-size: 3rem;
-      font-weight: 200;
-      color: #3f4751;
+      font-weight: 400;
+      color: var(--color-ink);
       /*  */
 
       span {
@@ -63,17 +70,16 @@
 
 .section1 .sale-banner {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   height: auto;
   margin: 0 auto;
   padding: 0;
+  aspect-ratio: auto;
   overflow: visible;
 }
 
 .section1 .sale-banner__image {
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: auto;
   /* 84px is the sticky header, so the whole banner and its button fit on screen */
   max-height: calc(100vh - 84px);
@@ -113,15 +119,13 @@
     font-size: 48px;
     display: none;
     font-weight: 600;
-    font-family: var(--font-family-secondary);
-
+    
     span {
       font-weight: 100;
     }
 
     button {
-      font-family: var(--font-family-secondary);
-      width: max-content;
+            width: max-content;
       padding: 8px 24px;
       font-size: 18px;
       cursor: pointer;
@@ -235,4 +239,18 @@
   flex-direction: column;
   gap: 24px;
   background-color: #fff;
+}
+/* phones: the whole banner is clickable, and the button would hide the terms line in the artwork */
+@media (max-width: 540px) {
+  .section1 .sale-banner__cta {
+    display: none;
+  }
+}
+
+/* phones: keep the overlaid text inside the short banner */
+@media (max-width: 540px) {
+  .section1 .section-text { top: 50%; left: 6%; max-width: 56%; }
+  .section1 .section-text .heading-text { font-size: clamp(14px, 4.6vw, 24px); line-height: 1.25; }
+  .section1 .section-text .subtext-section { font-size: 9px; line-height: 1.35; margin-top: 6px; }
+  .section1 .section-text .subtext-section span { font-size: 10px; }
 }

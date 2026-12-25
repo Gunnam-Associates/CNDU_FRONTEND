@@ -1,0 +1,35 @@
+/* new palette and fonts for the home page sections only; the rest of the site is unchanged */
+.home-section {
+	--color-primary: #c2255c;
+	--color-primary-dark: #9d1b49;
+	--color-tint: #fbeef3;
+	--color-ink: #221b1e;
+	--color-muted: #6e6267;
+	--color-line: #e9e2e4;
+	color: var(--color-ink);
+}
+
+.home-section, .home-section * { font-family: "Figtree", system-ui, sans-serif; box-sizing: border-box; }
+
+.home-section h2 {
+	font-family: "Fraunces", Georgia, serif;
+	font-weight: 500;
+	font-size: clamp(24px, 3vw, 30px);
+	margin: 0 0 24px;
+	text-wrap: balance;
+}
+
+.home-wrap { width: min(1080px, 92%); margin: 0 auto; }
+
+/* photo tile with words on it */
+.photo-tile { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #efe9ea; }
+.photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.photo-tile figcaption,
+.photo-tile .photo-label {
+	position: absolute;
+	inset: auto 0 0 0;
+	margin: 0;
+	padding: 60px 18px 16px;
+	background: linear-gradient(transparent, rgba(20, 8, 12, 0.85));
+	color: #fff;
+}

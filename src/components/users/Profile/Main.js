@@ -1,95 +1,95 @@
-import React, { useState, useEffect } from "react";
-import { Tabs, Grid } from "antd";
-import { useSearchParams } from "react-router-dom"; // ✅ Import this
+import React, { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserDetails } from "../../../store/userInfoSlice";
+import { fetchOrders } from "../../../store/orderSlice";
+import { fetchWishlistItems } from "../../../store/wishListSlice";
+import { fetchUserAddress } from "../../../store/userAdressSlice";
 import AccountTab from "./AccountTab";
-import "./style.css";
 import Address from "./Address";
 import LogoutTab from "./Logout";
 import PasswordTab from "./PasswordTab";
 import OrdersTab from "./OrdersTab";
 import WishlistTab from "./WishlistTab";
 import Returns from "./Returns";
-import FirstAniversarySale from "../Body/Section1/FirstAniversarySale";
+import "./style.css";
 
-const { TabPane } = Tabs;
-const { useBreakpoint } = Grid;
+// the keys are the ?tab= values other pages already link to
+const sections = {
+  Orders: OrdersTab,
+  Wishlist: WishlistTab,
+  Address: Address,
+  Returns: Returns,
+  Account: AccountTab,
+  Password: PasswordTab,
+  "Log Out": LogoutTab,
+};
 
 const UserAccount = () => {
-  const screens = useBreakpoint();
-  const [tabPosition, setTabPosition] = useState("left");
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState("1");
-
-  const tabLabels = {
-    1: "Account",
-    2: "Password",
-    3: "Address",
-    4: "Orders",
-    5: "Returns",
-    6: "Wishlist",
-    7: "Log Out",
-  };
+  const dispatch = useDispatch();
+  const { apiurl, access_token } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.user);
+  const { orders } = useSelector((state) => state.orders);
+  const { items: wishlist } = useSelector((state) => state.wishlist);
+  const { addresses } = useSelector((state) => state.address);
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get("tab");
+  const active = sections[tab] ? tab : "Orders";
+  const Section = sections[active];
 
   useEffect(() => {
-    setTabPosition(screens.md ? "left" : "top");
-  }, [screens]);
+    const auth = { apiurl, access_token };
+    dispatch(fetchUserDetails(auth));
+    dispatch(fetchOrders(auth));
+    dispatch(fetchWishlistItems(auth));
+    dispatch(fetchUserAddress(auth));
+  }, [apiurl, access_token, dispatch]);
 
-  useEffect(() => {
-    const tabValue = searchParams.get("tab");
-
-    if (tabValue) {
-      const foundKey = Object.keys(tabLabels).find(
-        (key) => tabLabels[key] === tabValue
-      );
-
-      if (foundKey) {
-        setActiveTab(foundKey);
-      }
-    }
-  }, [searchParams]);
-
-  const handleTabChange = (key) => {
-    console.log("Switched to tab:", tabLabels[key]);
-    setActiveTab(key);
-    setSearchParams({ tab: tabLabels[key] });
-  };
+  const counts = [
+    ["Orders", "Orders", orders?.length],
+    ["Wishlist", "Wishlist", wishlist?.length],
+    ["Address", "Addresses", addresses?.data?.length],
+    ["Returns", "Returns", orders?.filter((order) => order.status === "returned").length],
+  ];
+  const linkTo = (key) => ({
+    to: `?tab=${encodeURIComponent(key)}`,
+    "aria-current": active === key ? "page" : undefined,
+  });
 
   return (
-    <div className="user-account">
-      {/* <img
-        alt="productbanner"
-        src="./productpageBanner.png"
-        className="banner"
-      /> */}
-
-      <FirstAniversarySale where={"otherbanners"}/>
-      <div className="tabs-container">
-        <Tabs
-          activeKey={activeTab}
-          onChange={handleTabChange}
-          tabPosition={tabPosition}
-          className="custom-tabs"
-          tabBarGutter={16}
-          type="line"
-          tabBarStyle={{
-            overflowX: "auto",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {Object.entries(tabLabels).map(([key, label]) => (
-            <TabPane tab={label} key={key}>
-              <div className="tab-content">
-                {key === "1" && <AccountTab />}
-                {key === "2" && <PasswordTab />}
-                {key === "3" && <Address />}
-                {key === "4" && <OrdersTab />}
-                {key === "5" && <Returns />}
-                {key === "6" && <WishlistTab />}
-                {key === "7" && <LogoutTab />}
+    <div className="profile">
+      <header className="profile-banner">
+        <div className="profile-inner">
+          <div className="profile-top">
+            <div className="profile-who">
+              <span className="profile-avatar" aria-hidden="true">
+                {user?.username?.charAt(0).toUpperCase()}
+              </span>
+              <div>
+                <h1>{user?.username || "My account"}</h1>
+                <p>{user?.phone_number}</p>
               </div>
-            </TabPane>
-          ))}
-        </Tabs>
+            </div>
+            <nav className="profile-links" aria-label="Account settings">
+              <Link {...linkTo("Account")}>Edit profile</Link>
+              <Link {...linkTo("Password")}>Password</Link>
+              <Link {...linkTo("Log Out")}>Log out</Link>
+            </nav>
+          </div>
+
+          <nav className="profile-counts" aria-label="My account">
+            {counts.map(([key, label, count]) => (
+              <Link key={key} {...linkTo(key)}>
+                <strong>{count ?? "–"}</strong>
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <div className="profile-inner profile-content">
+        <Section />
       </div>
     </div>
   );

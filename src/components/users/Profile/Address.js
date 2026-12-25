@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Form, Input, Button, Popconfirm, message, Select } from "antd";
+import { Form, Popconfirm, message } from "antd";
+import AddressModal from "../AddressModal/AddressModal";
 import {
   addUserAddress,
   fetchUserAddress,
@@ -8,7 +9,6 @@ import {
 } from "../../../store/userAdressSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { EditOutlined, DeleteOutlined } from "@ant-design/icons"; // Importing icons
 
 const Address = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -25,13 +25,6 @@ const Address = () => {
   }, []);
 
 
-	const countryCodes = [
-    // { code: "+1", country: "United States" },
-    // { code: "+44", country: "United Kingdom" },
-    { code: "+91", country: "India" },
-    // { code: "+81", country: "Japan" },
-    // { code: "+61", country: "Australia" },
-  ];
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
@@ -86,139 +79,56 @@ const Address = () => {
 
   return (
     <div className="user_address_container">
-      {addresses?.data && addresses.data.length > 0 ? (
-        <div className="user_address_list">
-          {addresses.data.map((item) => (
-            <div className="user_address_item" key={item.id}>
-              <div className="user_address_details">
-                <p>
-                  <strong>Address:</strong> {item.address}
-                </p>
-                <p>
-                  <strong>City:</strong> {item.city}
-                </p>
-                <p>
-                  <strong>State:</strong> {item.state}
-                </p>
-                <p>
-                  <strong>Pincode:</strong> {item.pincode}
-                </p>
-                {item?.phone_no ? (
-                  <p>
-                    <strong>Number:</strong> {item?.phone_no}
-                  </p>
-                ) : (
-                  ""
-                )}
-              </div>
-              <div className="user_address_actions">
-                <Button
-                  type="link"
-                  icon={<EditOutlined />}
-                  onClick={() => handleEdit(item)}
-                ></Button>
-                <Popconfirm
-                  title="Are you sure you want to delete this address?"
-                  onConfirm={() => handleDelete(item.id)}
-                  okText="Yes"
-                  cancelText="No"
-                >
-                  <Button type="link" icon={<DeleteOutlined />} danger></Button>
-                </Popconfirm>
-              </div>
+      <h2>My addresses</h2>
+      <ul className="user_address_list">
+        {addresses?.data?.map((item) => (
+          <li className="user_address_item" key={item.id}>
+            <p>{item.address}</p>
+            <p>
+              {item.city}, {item.state} {item.pincode}
+            </p>
+            {item.phone_no && (
+              <p>
+                {item.country_no} {item.phone_no}
+              </p>
+            )}
+            <div className="user_address_actions">
+              <button type="button" onClick={() => handleEdit(item)}>
+                Edit
+              </button>
+              <Popconfirm
+                title="Are you sure you want to delete this address?"
+                onConfirm={() => handleDelete(item.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <button type="button">Delete</button>
+              </Popconfirm>
             </div>
-          ))}
-        </div>
-      ) : (
-        <p className="user_address_empty">No addresses available.</p>
-      )}
+          </li>
+        ))}
+        <li>
+          <button
+            type="button"
+            className="user_address_add"
+            onClick={() => {
+              setIsModalVisible(true);
+              setIsEdit(false);
+              form.resetFields();
+            }}
+          >
+            + Add new address
+          </button>
+        </li>
+      </ul>
 
-      {/* Modal to Add/Edit Address */}
-      <Modal
-        title={isEdit ? "Edit Address" : "Add Address"}
+      <AddressModal
+        form={form}
+        isEdit={isEdit}
         open={isModalVisible}
         onOk={handleOk}
         onCancel={() => setIsModalVisible(false)}
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="address"
-            label="Address"
-            rules={[{ required: true, message: "Please input the address!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="city"
-            label="City"
-            rules={[{ required: true, message: "Please input the city!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="state"
-            label="State"
-            rules={[{ required: true, message: "Please input the state!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="pincode"
-            label="Pincode"
-            rules={[{ required: true, message: "Please input the pincode!" }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="country_no"
-            label="country code"
-            rules={[
-              { required: true, message: "Please select your country code!" },
-            ]}
-            style={{ margin: 0, width: "200px" }}
-          >
-            <Select placeholder="Country Code">
-              {countryCodes.map(({ code }) => (
-                <Select.Option key={code} value={code}>
-                  {code}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="phone_no"
-            label="Phone Number"
-            rules={[
-              { required: true, message: "Please input your phone number!" },
-              {
-                validator: (_, value) => {
-                  if (!value || value.length !== 10) {
-                    return Promise.reject(
-                      "Phone number must be exactly 10 digits!"
-                    );
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
-            style={{ margin: 0 }}
-          >
-            <Input placeholder="Phone Number" />
-          </Form.Item>
-        </Form>
-      </Modal>
-      {/* Add Address Button at the Bottom */}
-      <Button
-        type="primary"
-        className="user_address_add_button"
-        onClick={() => {
-          setIsModalVisible(true);
-          setIsEdit(false);
-          form.resetFields();
-        }}
-      >
-        Add New Address
-      </Button>
+      />
     </div>
   );
 };

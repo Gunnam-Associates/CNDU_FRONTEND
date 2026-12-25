@@ -1,12 +1,10 @@
 import React from "react";
+import PolicyLayout from "./PolicyLayout";
 
 const PrivacyPolicy = () => {
 	return (
 		<>
-			<div className="terms-container">
-				<h1 className="terms-title">Privacy Policy</h1>
-
-				<div className="terms-content">
+			<PolicyLayout title="Privacy Policy">
 					<p>
 						This Privacy Policy describes Our policies and procedures on the
 						collection, use, and disclosure of Your information when You use the
@@ -211,7 +209,7 @@ const PrivacyPolicy = () => {
 							Your information, including Personal Data, is processed at the
 							Company’s operating offices and in any other places where the
 							parties involved in the processing are located. It means that this
-							information may be transferred to — and maintained on — computers
+							information may be transferred to, and maintained on, computers
 							located outside of Your state, province, country, or other
 							governmental jurisdiction where the data protection laws may
 							differ from those of Your jurisdiction.
@@ -287,31 +285,31 @@ const PrivacyPolicy = () => {
 						</p>
 						<ul>
 							<li>
-								<strong>The Right to Access</strong> – You have the right to
+								<strong>The Right to Access</strong>: You have the right to
 								request copies of your personal data.
 							</li>
 							<li>
-								<strong>The Right to Rectification</strong> – You have the right
+								<strong>The Right to Rectification</strong>: You have the right
 								to request that we correct any information you believe is
 								inaccurate or complete information you believe is incomplete.
 							</li>
 							<li>
-								<strong>The Right to Erasure</strong> – You have the right to
+								<strong>The Right to Erasure</strong>: You have the right to
 								request that we erase your personal data, under certain
 								conditions.
 							</li>
 							<li>
-								<strong>The Right to Restrict Processing</strong> – You have the
+								<strong>The Right to Restrict Processing</strong>: You have the
 								right to request that we restrict the processing of your
 								personal data, under certain conditions.
 							</li>
 							<li>
-								<strong>The Right to Object to Processing</strong> – You have
+								<strong>The Right to Object to Processing</strong>: You have
 								the right to object to our processing of your personal data,
 								under certain conditions.
 							</li>
 							<li>
-								<strong>The Right to Data Portability</strong> – You have the
+								<strong>The Right to Data Portability</strong>: You have the
 								right to request that we transfer the data that we have
 								collected to another organization, or directly to you, under
 								certain conditions.
@@ -335,7 +333,7 @@ const PrivacyPolicy = () => {
 						</p>
 					</section>
 
-					<section>
+					<section className="policy-contact">
 						<h2>Contact Us</h2>
 						<p>
 							If you have any questions about this Privacy Policy, please
@@ -354,8 +352,7 @@ const PrivacyPolicy = () => {
 							</li>
 						</ul>
 					</section>
-				</div>
-			</div>
+				</PolicyLayout>
 		</>
 	);
 };

@@ -4,7 +4,6 @@ import { Tabs, Button, Form, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { changePassword } from "../../../store/password/passwordSlice";
 import { useNavigate } from "react-router-dom";
-import Heading from "../Heading/Heading";
 
 const PasswordTab = () => {
   const [form] = Form.useForm();
@@ -33,7 +32,7 @@ const PasswordTab = () => {
 
       if (response.error) {
         // Handle error from the API
-        message.error(response.error.message || "Failed to change password");
+        message.error(response.payload || "Failed to change password");
       } else {
         message.success("Password changed successfully!");
         // navigate("/success"); // or wherever you want to navigate
@@ -53,7 +52,8 @@ const PasswordTab = () => {
   return (
     <>
     <div className="change-pass-form">
-    <Heading>ChangePassword</Heading>
+    <h2>Change password</h2>
+    <p className="pass-note">We email you whenever your password is changed.</p>
 
       <div>
         <Form
@@ -110,9 +110,10 @@ const PasswordTab = () => {
               type="primary"
               htmlType="submit"
               className="login-submit-btn"
+              block
               loading={loading}
             >
-              Submit
+              Change password
             </Button>
           </Form.Item>
         </Form>

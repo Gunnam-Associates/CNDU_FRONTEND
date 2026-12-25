@@ -1,0 +1,73 @@
+.policy,
+.policy * {
+  box-sizing: border-box;
+  font-family: "Figtree", "Open Sans", sans-serif;
+}
+
+.policy {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 210px;
+  grid-template-areas: "nav body toc";
+  gap: 40px;
+  align-items: start;
+  width: min(1120px, 100% - 32px);
+  margin: 0 auto;
+  padding: 40px 0;
+}
+
+/* sits below the fixed header and the compact category bar */
+.policy-nav,
+.policy-toc { position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow-y: auto; }
+.policy-nav { grid-area: nav; }
+.policy-toc { grid-area: toc; border-left: 1px solid #e9e2e4; padding-left: 18px; }
+
+.policy-nav a {
+  display: block;
+  padding: 11px 14px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: #221b1e;
+  font-weight: 500;
+}
+.policy-nav a:hover { color: #c2255c; }
+.policy-nav a.active { background: #fbeef3; color: #9d1b49; font-weight: 700; }
+
+.policy-toc summary { font-weight: 600; font-size: 14px; color: #221b1e; margin-bottom: 8px; cursor: pointer; }
+.policy-toc a { display: block; padding: 5px 0; font-size: 14px; line-height: 1.4; color: #6e6267; }
+.policy-toc a:hover,
+.policy-toc a[aria-current="true"] { color: #c2255c; }
+.policy-toc a[aria-current="true"] { font-weight: 600; }
+
+.policy-body { grid-area: body; font-size: 16px; line-height: 1.75; color: #4f464a; overflow-wrap: break-word; }
+.policy-body h1,
+.policy-body h2 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.25; color: #221b1e; }
+.policy-body h1 { font-size: clamp(30px, 3.4vw, 40px); margin: 0 0 16px; }
+.policy-body h2 { font-size: 24px; margin: 32px 0 12px; scroll-margin-top: 150px; }
+.policy-body h3 { font-size: 18px; font-weight: 600; color: #221b1e; margin: 20px 0 8px; }
+.policy-body h4 { font-size: 16px; font-weight: 600; color: #221b1e; margin: 16px 0 6px; }
+.policy-body p { margin: 0 0 12px; }
+.policy-body ul { list-style: disc; padding-left: 20px; margin: 0 0 12px; }
+.policy-body li { margin-bottom: 6px; }
+.policy-body a { color: #c2255c; text-decoration: underline; }
+.policy-body strong { color: #221b1e; }
+
+.policy-body .policy-contact { background: #fbeef3; border-radius: 12px; padding: 22px 26px; margin-top: 32px; }
+.policy-contact h2 { margin-top: 0; }
+.policy-contact ul { margin-bottom: 0; }
+
+@media (max-width: 1000px) {
+  .policy {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "nav" "toc" "body";
+    gap: 20px;
+    padding: 20px 0;
+  }
+  .policy-nav,
+  .policy-toc { position: static; max-height: none; }
+  .policy-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .policy-nav a { margin: 0; padding: 7px 14px; border: 1px solid #e9e2e4; border-radius: 30px; font-size: 14px; }
+  .policy-nav a.active { border-color: #c2255c; }
+  .policy-toc { border: 1px solid #e9e2e4; border-radius: 10px; padding: 12px 16px; }
+  .policy-toc summary { margin: 0; }
+  .policy-body .policy-contact { padding: 18px; }
+}

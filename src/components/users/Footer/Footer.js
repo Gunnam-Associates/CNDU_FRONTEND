@@ -1,11 +1,9 @@
 import {React,useState} from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import "./Footer.css";
 import Flowerlog from "./images/FooterFlower.png";
 import cnduLogo from "./images/logo.png";
-import instaLogo from "./images/instalogo.png";
-import youtubelogo from "./images/youtubelogo.png";
-import FBlogo from "./images/FBlogo.png";
+import { Youtube, Instagram, Facebook } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Footer = () => {
@@ -35,37 +33,37 @@ const Footer = () => {
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="fabrics">Fabrics</Link>
+								<NavLink to="fabrics">Fabrics</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="CNDUCollections">CNDU Collections</Link>
+								<NavLink to="CNDUCollections">CNDU Collections</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="products">Sarees</Link>
+								<NavLink to="sarees">Sarees</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="combinations">Combinations</Link>
+								<NavLink to="combinations">Combinations</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="about">About us</Link>
+								<NavLink to="about">About us</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="contact">Contact us</Link>
+								<NavLink to="contact">Contact us</NavLink>
 							</span>
 						</div>
 					</div>
@@ -79,25 +77,25 @@ const Footer = () => {
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="returnpolicy">Return Policy</Link>
+								<NavLink to="returnpolicy">Return Policy</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="refundpolicy">Refund Policy</Link>
+								<NavLink to="refundpolicy">Refund Policy</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="/terms-and-conditions">Terms & Conditions</Link>
+								<NavLink to="/terms-and-conditions">Terms & Conditions</NavLink>
 							</span>
 						</div>
 						<div className="logo-text-container">
 							<img src={Flowerlog} alt="Logo" className="footerimg" />
 							<span className="text">
-								<Link to="/privacypolicy">Privacy Policy</Link>
+								<NavLink to="/privacypolicy">Privacy Policy</NavLink>
 							</span>
 						</div>
 					</div>
@@ -122,31 +120,36 @@ const Footer = () => {
 							</span>
 						</div>
 						<div className="footer-social-icons">
-							<Link to="https://youtube.com/@cndufabrics.?si=fAZoP4O5F9mxKpCw">
-								<img src={youtubelogo} alt="YouTube Logo" />
+							<Link to="https://youtube.com/@cndufabrics.?si=fAZoP4O5F9mxKpCw" className="youtube" aria-label="CNDU Fabrics on YouTube">
+								<Youtube size={20} aria-hidden="true" />
 							</Link>
-							<Link to="">
-								<img src={instaLogo} alt="Instagram Logo" />
+							<Link to="" className="instagram" aria-label="CNDU Fabrics on Instagram">
+								<Instagram size={20} aria-hidden="true" />
 							</Link>
-							<Link to="">
-								<img src={FBlogo} alt="Facebook Logo" />
+							<Link to="" className="facebook" aria-label="CNDU Fabrics on Facebook">
+								<Facebook size={20} aria-hidden="true" />
 							</Link>
 						</div>
 					</div>
 				</div>
 				<div className="row2">
 					<div className="col1">
-						<div className="inputbut-container">
+						<form
+							className="inputbut-container"
+							onSubmit={(e)=>{
+								e.preventDefault();
+								TrackOrder(orderVal)
+							}}>
 							<input
-								className=""
 								type="text"
-								placeholder="Enter your Shipment I'd"
+								aria-label="Shipment ID"
+								placeholder="Enter your shipment ID"
 								onChange={(e)=>{
 									setOrderVal(e.target.value)
 								}}
 							/>
-							<button onClick={()=>TrackOrder(orderVal)}>Track</button>
-						</div>
+							<button type="submit">Track order</button>
+						</form>
 					</div>
 				</div>
 				<div className="row3">

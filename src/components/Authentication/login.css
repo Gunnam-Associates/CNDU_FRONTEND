@@ -1,164 +1,70 @@
-.login-loginpage {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 25px;
-	width: 100vw;
-	height: 100vh;
-	overflow: auto;
+.auth,
+.auth * {
+  box-sizing: border-box;
+  font-family: "Figtree", "Open Sans", sans-serif;
 }
 
-.login-loginpage .right-sec {
-	background-color: var(--color-primary);
-	height: 100%;
-	width: 100%;
+.auth { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; height: 100dvh; }
+
+.auth-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 12px; overflow: hidden; background: #fbeef3; }
+.auth-wall > div { display: flex; flex-direction: column; gap: 12px; }
+.auth-wall > div:nth-child(1) { margin-top: -90px; }
+.auth-wall > div:nth-child(2) { margin-top: -10px; }
+.auth-wall > div:nth-child(3) { margin-top: -160px; }
+.auth-wall img { display: block; width: 100%; height: 42vh; min-height: 260px; object-fit: cover; object-position: top; border-radius: 10px; background: #f3dde5; }
+
+/* margin auto on the box centres it, and still lets a tall form scroll */
+.auth-panel { display: flex; overflow-y: auto; padding: 32px 20px; }
+.auth-box { width: 100%; max-width: 400px; margin: auto; }
+
+.auth-logo { display: block; width: max-content; margin: 0 auto 24px; }
+.auth-logo img { display: block; height: 52px; }
+
+.auth h1 { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 34px; line-height: 1.2; color: #221b1e; margin: 0 0 6px; }
+.auth-subtitle { color: #6e6267; font-size: 15px; margin: 0 0 24px; }
+.auth-footer { text-align: center; color: #6e6267; font-size: 15px; margin: 6px 0 0; }
+.auth a { color: #c2255c; font-weight: 600; }
+.auth-forgot { display: flex; justify-content: flex-end; margin: -12px 0 16px; font-size: 14px; }
+
+.auth .ant-form-item-label > label { font-weight: 600; color: #221b1e; }
+.auth input.ant-input,
+.auth .ant-input-password { height: 46px; border-radius: 8px; border: 1px solid #d9cfd3; font-size: 16px; }
+.auth .ant-input-password input.ant-input { height: 100%; border: 0; }
+.auth .ant-select { width: 100%; height: 46px; }
+.auth .ant-select-selector { border-radius: 8px !important; border-color: #d9cfd3 !important; }
+.auth .ant-select-selector,
+.auth .ant-select-selection-item,
+.auth .ant-select-selection-placeholder { line-height: 44px !important; }
+.auth input.ant-input:hover,
+.auth input.ant-input:focus,
+.auth .ant-input-password:hover,
+.auth .ant-input-affix-wrapper-focused { border-color: #c2255c; }
+
+.auth .ant-btn-primary { width: 100%; height: 48px; border-radius: 8px; background: #c2255c; font-size: 16px; font-weight: 600; }
+.auth .ant-btn-primary:hover { background: #9d1b49; }
+.auth .ant-btn-primary:focus-visible { outline: 3px solid #f4b8ce; outline-offset: 2px; }
+
+/* phones: the photos become a band on top, the form a sheet over it */
+@media (max-width: 900px) {
+  .auth { display: flex; flex-direction: column; height: auto; min-height: 100vh; min-height: 100dvh; }
+  .auth-wall { flex: none; height: 190px; gap: 8px; padding: 0 8px; }
+  .auth-wall > div { gap: 8px; }
+  .auth-wall > div:nth-child(1) { margin-top: -48px; }
+  .auth-wall > div:nth-child(2) { margin-top: -8px; }
+  .auth-wall > div:nth-child(3) { margin-top: -84px; }
+  .auth-wall img { height: 170px; min-height: 0; }
+  .auth-panel { flex: 1; position: relative; overflow: visible; margin-top: -24px; padding: 0 20px 28px; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(34, 27, 30, 0.1); }
+  .auth-box { margin: 0 auto; }
+  /* the logo sits on the seam between photos and form */
+  .auth-logo { margin: -28px auto 16px; padding: 8px 18px; background: #fff; border-radius: 40px; box-shadow: 0 4px 14px rgba(34, 27, 30, 0.14); }
+  .auth-logo img { height: 38px; }
+  .auth h1 { font-size: 26px; text-align: center; }
+  .auth-subtitle { text-align: center; margin-bottom: 20px; }
+  .auth .ant-form-item { margin-bottom: 16px; }
+  .auth .auth-forgot { margin-top: -6px; }
 }
 
-.login-loginpage .left-sec {
-	padding: 32px;
-}
-
-.login-loginpage .right-sec {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-.login-loginpage .left-sec .top-section {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.login-loginpage .left-sec img {
-	width: auto;
-	height: 56px;
-}
-
-.login-loginpage .left-sec h1 {
-	text-align: center;
-}
-.login-loginpage .left-sec p {
-	text-align: center;
-	margin-top: -16px;
-	margin-bottom: 64px;
-}
-
-.login-loginpage .left-sec button:hover{
-	background-color: var(--color-primary) !important;
-	transform: scale(1.02);
-}
-
-.login-submit-btn {
-	width: 100%;
-	margin-top: -10px;
-	background-color: var(--color-primary);
-	border-radius: 5px;
-	height: 48px;
-	font-size: 18px;
-}
-.login-forgot-link {
-	display: flex;
-	justify-content: flex-end;
-	width: 24vw;
-	color: var(--color-secondary);
-	margin-bottom: 16px;
-	margin-top: -8px;
-	font-size: 14px;
-}
-
-.login-forgot-link a {
-	color: var(--color-primary);
-}
-
-.login-loginpage .ant-input {
-	background-color: #f0f2f3;
-	height: 48px;
-}
-.login-loginpage .ant-input-password {
-	background-color: #f0f2f3;
-	height: 48px;
-}
-.login-loginpage .ant-input-password .ant-input{
-	background-color: #f0f2f3;
-	height: 100%;
-}
-
-.login-loginpage .form {
-	margin-top: 50px;
-	padding: 20px;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-}
-
-.login-loginpage .form .ant-form-item {
-	width: 24vw;
-}
-
-.change-pass-form .form {
-	background-color: white;
-	border-radius: 7px;
-	padding: 20px;
-	border-radius: 10px;
-	max-width: 400px;
-	min-width: 50vw;
-}
-
-.change-pass-form {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-.login-signup-btn {
-	text-align: center;
-}
-
-.login-signup-btn a {
-	color: var(--color-primary);
-	text-decoration: none;
-}
-
-.login-banner-img {
-	width: auto;
-	height: 70vh;
-}
-
-@media (max-width: 768px) {
-	.login-loginpage {
-		margin-top: 0px;
-		padding: 0px;
-		grid-template-columns: 1fr;
-	}
-	.login-loginpage .form {
-		width: calc(100vw - 32px);
-		margin: 0px auto;
-		padding: 8px;
-	}
-	.login-loginpage .left-sec h1{
-		margin-top: 40px;
-		font-size: 22px;
-	}
-	.login-loginpage .left-sec p{
-		margin-bottom: 40px;
-		font-size: 12px;
-	}
-	.login-loginpage .form .ant-form-item {
-		width: 100%;
-	}
-	.login-loginpage .left-sec{
-		padding: 8px;
-	}
-	.login-loginpage .login-forgot-link{
-		width: 100%;
-	}
-	.login-loginpage .right-sec{
-		display: none;
-	}
-	.login-loginpage .left-sec .top-section{
-		justify-content: center;
-	}
-	.login-loginpage .left-sec img{
-		margin-top: 24px;
-	}
-}
+/* the password reset and profile screens also use these two class names */
+.change-pass-form .form { background-color: white; padding: 20px; border-radius: 10px; max-width: 400px; min-width: 50vw; }
+.change-pass-form { display: flex; align-items: center; justify-content: center; }
+.login-submit-btn { width: 100%; margin-top: -10px; background-color: var(--color-primary); border-radius: 5px; height: 48px; font-size: 18px; }

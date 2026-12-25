@@ -115,11 +115,11 @@ function App() {
 				<Route path="/check" element={<CheckForm />}></Route>
 				<Route path="/dealcard" element={<Specialdealscard />}></Route>
 				<Route path="/heading" element={<SuspensePage><Heading /></SuspensePage>}></Route>
-				<Route path='/trackOrder/:orderId' element={<TrackOrder />}></Route>
 
 				<Route path="/" element={<MainLayout />}>
 					<Route path="/dresses" element={<SuspensePage><Dresses /></SuspensePage>}></Route>
 					<Route path="/" element={<Home />} />
+					<Route path="/trackOrder/:orderId" element={<SuspensePage><TrackOrder /></SuspensePage>} />
 					<Route path="/terms-and-conditions" element={<SuspensePage><TermsAndConditions /></SuspensePage>} />
 					<Route path="/privacypolicy" element={<SuspensePage><PrivacyPolicy /></SuspensePage>} />
 					<Route path="/cancellationpolicy" element={<SuspensePage><CancellationPolicy /></SuspensePage>} />

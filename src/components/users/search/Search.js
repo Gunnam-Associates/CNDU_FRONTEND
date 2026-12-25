@@ -1,496 +1,113 @@
 import React, { useEffect, useState } from "react";
-import { Slider, Card, Button, Pagination, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { fetchCollections, fetchProducts } from "../../../store/productsSlice";
-import Specialdealscard from "../cards/Specialdealscard";
+import { useParams, useSearchParams } from "react-router-dom";
 import { searchProducts } from "../../../store/searchSlice";
-import Header from "../Header/Header";
-import "./Search.css";
-import Heading from "../Heading/Heading";
-import { fetchFabrics } from "../../../store/productsSlice";
-import productpageBanner from "./images/productpageBanner.png";
-import filtericon from "./images/filter.png";
-import Maryqueen from "./images/Maryqueen.png";
-import {
-  addWishlistItem,
-  removeWishlistItem,
-} from "../../../store/wishListSlice";
-import { HeartOutlined, HeartFilled } from "@ant-design/icons";
-import { LazyLoadImage } from "react-lazy-load-image-component";
-import "react-lazy-load-image-component/src/effects/blur.css";
-import FirstAniversarySale from "../Body/Section1/FirstAniversarySale";
+import ProductListing from "../listing/ProductListing";
+import useGrid from "../listing/useGrid";
+import ProductCard from "../listing/ProductCard";
+import { RangeFilter, ColorFilter, ANY_PRICE, rangeIsSet } from "../listing/Filters";
+import { uniqueByHex } from "../listing/useColors";
+import useWishlist from "../listing/useWishlist";
 
-const SeachComponent = () => {
-  const [priceRange, setPriceRange] = useState([0, 20000]);
+const SearchPage = () => {
+  const [priceRange, setPriceRange] = useState(ANY_PRICE);
   const [selectedColor, setSelectedColor] = useState(null);
-  const [Filters, setFilters] = useState(false);
-
-  const [filter, setFilter] = useState(false);
-  const [filteredProducts, setFilteredProducts] = useState([]);
-  const [SearchedResults, SetSearchedResults] = useState([]);
-  const [wishlistItemIds, SetWishlistItemIds] = useState([]);
-
-  const { searchResults } = useSelector((state) => state.search);
+  const [results, setResults] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get("page")) || 1);
+  const dispatch = useDispatch();
+  const { searchResults, isLoading } = useSelector((state) => state.search);
+  const { apiurl, access_token } = useSelector((state) => state.auth);
+  const { searchterm } = useParams();
+  const wishlist = useWishlist();
+  const grid = useGrid();
 
   useEffect(() => {
-    const pros = searchResults.filter((product) => {
-      return product.is_active;
-    });
+    dispatch(searchProducts({ apiurl, access_token, query: searchterm }));
+  }, [searchterm]);
 
-    SetSearchedResults(pros);
+  useEffect(() => {
+    setResults(searchResults.filter((product) => product.is_active));
   }, [searchResults]);
 
-  useEffect(() => {}, []);
-
-  const { searchterm } = useParams();
-  const { Meta } = Card;
-  const dispatch = useDispatch();
-  const { apiurl, access_token } = useSelector((state) => state.auth);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const pageFromUrl = parseInt(searchParams.get("page")) || 1;
-  const [currentPage, setCurrentPage] = useState(pageFromUrl);
-
-  // const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 9;
-
-  const handlePageChange = (page) => {
-    setSearchParams({ page: page });
-    setCurrentPage(page);
-  };
   useEffect(() => {
-    const query = searchterm;
-    dispatch(searchProducts({ apiurl, access_token, query }));
-    if (access_token) {
-      fetchWishlistItemIds();
-    }
-  }, [searchterm]);
+    window.scrollTo(10, 10);
+  }, [currentPage]);
 
   const handlePriceChange = (value) => {
     setPriceRange(value);
-    handleFilters();
+    setCurrentPage(1);
   };
-
   const handleColorClick = (color) => {
-    console.log("color", color);
-    if (selectedColor == color) {
-      setFilter(false);
-      setSelectedColor(null);
-    } else {
-      setSelectedColor(color);
-    }
+    setSelectedColor((prev) => (prev === color ? null : color));
+    setCurrentPage(1);
+  };
+  const handlePageChange = (page) => {
+    setSearchParams({ page });
+    setCurrentPage(page);
   };
 
-  useEffect(() => {
-    if (selectedColor != null) {
-      handleFilters();
-    }
-  }, [selectedColor]);
-
-  const togglefilters = () => {
-    setFilters(!Filters);
-  };
-
-  const handleFilters = () => {
-    const filtered = SearchedResults.filter((product) => {
-      const colorPriceMatch = product.product_colors?.some((colorObj) => {
-        const colorMatch = selectedColor
-          ? colorObj.color.hexcode === selectedColor
-          : true;
-        const priceMatch =
-          colorObj.price >= priceRange[0] && colorObj.price <= priceRange[1];
-
-        return colorMatch && priceMatch;
-      });
-
-      return colorPriceMatch;
-    });
-
-    setFilteredProducts(filtered);
-    setFilter(true);
+  const isFiltered = Boolean(selectedColor) || rangeIsSet(priceRange, ANY_PRICE);
+  const clearFilters = () => {
+    setPriceRange(ANY_PRICE);
+    setSelectedColor(null);
     setCurrentPage(1);
   };
 
-  const totalProducts = filter
-    ? filteredProducts.length
-    : SearchedResults.length;
-
-  const displayedProducts = (
-    filter ? filteredProducts : SearchedResults
-  )?.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const productColors = SearchedResults.map((product) => {
-    return product.product_colors;
-  });
-
-  const allColors = productColors.flatMap((Pcobj) =>
-    Pcobj.map((singlcolor) => singlcolor.color)
+  const all = results || [];
+  const list = !isFiltered
+    ? all
+    : all.filter((product) =>
+        product.product_colors?.some(
+          (colorObj) =>
+            (!selectedColor || colorObj.color.hexcode === selectedColor) &&
+            colorObj.price >= priceRange[0] &&
+            colorObj.price <= priceRange[1]
+        )
+      );
+  const shown = list.slice((currentPage - 1) * grid.pageSize, currentPage * grid.pageSize);
+  const colors = uniqueByHex(
+    (results || []).flatMap((product) => product.product_colors.map((c) => c.color))
   );
-
-  const uniqueColors = allColors.filter(
-    (color, idx, self) =>
-      self.findIndex((c) => c.hexcode === color.hexcode) === idx
-  );
-
-  const fetchWishlistItemIds = async () => {
-    try {
-      const response = await fetch(`${apiurl}/wishlist/itemids/`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      const data = await response.json();
-      console.log("Wishlist Item IDs:", data?.wishlist_id_array);
-      SetWishlistItemIds(data?.wishlist_id_array);
-      // return data;
-    } catch (error) {
-      console.error("Error fetching wishlist item IDs:", error);
-    }
-  };
-
-  const handleWishlist = (id, text) => {
-    if (!access_token) {
-      return message.warning("please login to add items in wishlist");
-    }
-
-    if (text == "remove") {
-      console.log("remove", id);
-      const itemId = id;
-      dispatch(removeWishlistItem({ apiurl, access_token, itemId }))
-        .unwrap()
-        .then(() => {
-          if (access_token) {
-            fetchWishlistItemIds();
-          }
-        });
-    } else {
-      console.log("add", id);
-      const item = {
-        item_id: id,
-      };
-
-      dispatch(addWishlistItem({ apiurl, access_token, item }))
-        .unwrap()
-        .then(() => {
-          if (access_token) {
-            fetchWishlistItemIds();
-          }
-        });
-    }
-  };
 
   return (
-    <div className="products-page">
-      <img
-        src={productpageBanner}
-        className="productpageBanner"
-        alt="Product Page Banner"
-      />
-      {/* 
-        <FirstAniversarySale where={"otherbanners"}/>
-       */}
-
-      <div className="filter-products-container">
-        <div className="filter-container">
-          <div className="filter">
-            <div className="first-div">
-              <b>
-                <h5>Filter Options</h5>
-              </b>
-              <img
-                style={{ cursor: "pointer" }}
-                src={filtericon}
-                alt="filter-icon"
-                onClick={togglefilters}
-              />
-            </div>
-
-            <div className="price-div">
-              <b>
-                <h5>Price</h5>
-              </b>
-            </div>
-
-            {Filters && (
-              <div className="price-content">
-                <Slider
-                  className="custom-slider"
-                  range
-                  min={0}
-                  max={20000}
-                  step={50}
-                  trackStyle={{
-                    borderColor: "#000",
-                    backgroundColor: "#fff",
-                  }}
-                  value={priceRange}
-                  onChange={handlePriceChange}
-                />
-                <p>
-                  Range: Rs {priceRange[0]} - Rs {priceRange[1]}
-                </p>
-              </div>
-            )}
-
-            <div className="color-div">
-              <b>
-                <h5>Colors</h5>
-              </b>
-            </div>
-            {Filters && (
-              <div className="color-content">
-                {uniqueColors.map((color) => (
-                  <div
-                    key={color?.hexcode}
-                    className="color-box"
-                    style={{
-                      backgroundColor: color?.hexcode,
-                      border:
-                        selectedColor === color?.hexcode
-                          ? "2px solid #f24c88"
-                          : "1px solid #ddd",
-                      width: selectedColor === color?.hexcode ? "41px" : "40px",
-                      height:
-                        selectedColor === color?.hexcode ? "41px" : "40px",
-                      borderRadius: "30px",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => handleColorClick(color?.hexcode)}
-                  >
-                    {}
-                    <div className="color-box-tooltip">{color?.name}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <img src={Maryqueen} className="Maryqueen" alt="filter-cndu"></img>
-        </div>
-
-        <div className="products-container">
-          <h4>
-            <Heading>Search Result</Heading>
-          </h4>
-          <div className="products-main-cont">
-            {displayedProducts?.map((product) => {
-              const firstColorImage =
-                product.product_colors?.[0]?.images?.[0]?.image ||
-                product.image;
-              const firstPrice = product.product_colors?.[0]?.price;
-              const firstdiscount = product.product_colors?.[0]?.discount_price;
-
-              const firstColorQuantity =
-                    product.product_colors?.[0]?.stock_quantity;
-                  const totalStockQuantity =
-                    product.product_colors?.reduce((total, color) => total + (parseFloat(color.stock_quantity) || 0), 0) || 0;
-              const otherColorsExist =
-                product.product_colors?.length > 1 ? true : false;
-
-              const firstcolorobjj = product.product_colors?.[0];
-              const wishlistedItem = wishlistItemIds.find(
-                (item) => item.item_id == firstcolorobjj?.id
-              );
-              console.log("wishlistedItem", wishlistedItem);
-              const isWishlisted = Boolean(wishlistedItem);
-              const firstImage = `${apiurl}${firstColorImage}`;
-
-              return (
-                <>
-                  <div className="product-obj-card">
-                    {isWishlisted ? (
-                      <Button
-                        className="prod-wishlist"
-                        onClick={() =>
-                          handleWishlist(wishlistedItem?.wishlist_id, "remove")
-                        }
-                      >
-                        <HeartFilled style={{ color: "#F24C88" }} />
-                      </Button>
-                    ) : (
-                      <Button
-                        className="prod-wishlist"
-                        onClick={() =>
-                          handleWishlist(firstcolorobjj?.id, "add")
-                        }
-                      >
-                        <HeartOutlined style={{ color: "#F24C88" }} />
-                      </Button>
-                    )}
-                    <Card
-                      className="product-item"
-                      cover={
-                        <Link to={`/${product.type}s/${product.id}`}>
-                          <LazyLoadImage
-                            key={firstImage}
-                            alt={product.name}
-                            src={`${firstImage}`}
-                            effect="blur"
-                            // visibleByDefault={true} // 👈 this forces it to show even before scroll
-                            height="300px"
-                            width="100%"
-                            style={{
-                              width: "100%",
-                              height: "300px",
-                              borderRadius: "10px",
-                              objectFit: "cover",
-                              display: "block",
-                              backgroundColor: "#f0f0f0", // 👈 temporary background to see boundaries
-                            }}
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.src = "/fallback-image.jpg"; // optional
-                            }}
-                          />
-                        </Link>
-                      }
-                    >
-                      <div className="product-info">
-                        <Meta
-                          title={
-                            <Link
-                              to={`/${product.type}s/${product.id}`}
-                              style={{
-                                color: "inherit",
-                                textDecoration: "none",
-                                display: "inline-block",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                maxWidth: "260px",
-                              }}
-                            >
-                              {product.name}
-                            </Link>
-                          }
-                          description={
-                            <div className="prod-desc">
-                              {totalStockQuantity > 0 ? (
-                                <div>In stock</div>
-                              ) : /* otherColorsExist ? (
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          color: "orange",
-                                          fontWeight: "bolder",
-                                        }}
-                                      >
-                                        Color Out of Stock
-                                      </div>
-                                      <div style={{ color: " #28a745" }}>
-                                        Check Other Colors
-                                      </div>
-                                    </div>
-                                  ) : */ (
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      color: "red",
-                                      fontWeight: "bolder",
-                                    }}
-                                  >
-                                    Out of Stock
-                                  </div>
-                                  <div>Pre Booking Available</div>
-                                </div>
-                              )}
-                              {firstdiscount < firstPrice &&
-                              firstdiscount != 0 ? (
-                                <Button
-                                  type="primary"
-                                  style={{
-                                    width: "50%",
-                                    backgroundColor: "#F6F6F6",
-                                    color: "#3C4242",
-                                    display: "flex",
-                                    gap: "5px",
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      textDecoration: "line-through",
-                                      color: "red",
-                                      fontSize: "10px",
-                                    }}
-                                  >
-                                    Rs: {firstPrice}
-                                  </span>
-                                  <span style={{ margin: "0px" }}>
-                                    Rs: {firstdiscount}
-                                  </span>
-                                </Button>
-                              ) : (
-                                <Button
-                                  type="primary"
-                                  style={{
-                                    width: "40%",
-                                    backgroundColor: "#F6F6F6",
-                                    color: "#3C4242",
-                                  }}
-                                >
-                                  Rs: {firstPrice}
-                                </Button>
-                              )}
-                            </div>
-                          }
-                        />
-                      </div>
-                    </Card>
-                  </div>
-                </>
-              );
-            })}
-          </div>
-
-          <Pagination
-            current={currentPage}
-            total={totalProducts}
-            pageSize={pageSize}
-            onChange={(page) => handlePageChange(page)}
-            className="custom-pagination"
-            style={{ marginTop: "20px", marginBottom: "20px" }}
-            itemRender={(page, type, originalElement) => {
-              if (type === "prev") {
-                return (
-                  <img
-                    src="/Paginationleftarrow.svg"
-                    alt="Previous"
-                    style={{ width: "20px" }}
-                  />
-                );
-              }
-              if (type === "next") {
-                return (
-                  <img
-                    src="/Paginationrightarrow.svg"
-                    alt="Next"
-                    style={{ width: "20px" }}
-                  />
-                );
-              }
-              return originalElement;
-            }}
+    <ProductListing
+      title="Search results"
+      empty={all.length ? "No matching products" : `No results for "${searchterm}"`}
+      emptyHint={all.length ? undefined : "Check the spelling or try a different word."}
+      loading={isLoading}
+      currentPage={currentPage}
+      total={list.length}
+      grid={grid}
+      onClear={isFiltered ? clearFilters : undefined}
+      onPageChange={handlePageChange}
+      filters={
+        <>
+          <RangeFilter
+            title="Price"
+            min={0}
+            max={20000}
+            step={50}
+            value={priceRange}
+            any={ANY_PRICE}
+            onChange={handlePriceChange}
+            label={(range) => `Range: Rs ${range[0]} - Rs ${range[1]}`}
           />
-        </div>
-      </div>
-    </div>
+          <ColorFilter colors={colors} selected={selectedColor} onSelect={handleColorClick} />
+        </>
+      }
+    >
+      {shown.map((product) => (
+        <ProductCard
+          key={`${product.type}-${product.id}`}
+          product={product}
+          to={`/${product.type}s/${product.id}`}
+          wishlist={wishlist}
+          preBookText="Pre Booking Available"
+        />
+      ))}
+    </ProductListing>
   );
 };
 
-export default SeachComponent;
+export default SearchPage;

@@ -10,7 +10,7 @@ const AdminProtectedRoute = () => {
 	if (userRole !== "admin") {
 		message.info("Please Login To The Admin Panel")
 		message.destroy("what")
-		return <Navigate to="/login" />;
+		return <Navigate to="/login" replace />;
 	}
 	return <Outlet />;
 };

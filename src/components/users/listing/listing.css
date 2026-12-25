@@ -1,0 +1,381 @@
+/* Shared storefront listing layout. Everything is scoped to .listing. */
+.products-page.listing {
+  --brand: #c2255c;
+  --ink: #221b1e;
+  --muted: #6e6267;
+  --line: #e9e2e4;
+  --stick: 138px; /* header + compact category bar */
+  position: relative;
+  min-height: 70vh;
+  color: var(--ink);
+}
+.products-page.listing,
+.products-page.listing * {
+  font-family: "Figtree", "Open Sans", sans-serif;
+}
+/* light overlay over the whole screen; Loader.css centres the animation in it */
+.listing .listing-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.listing .listing-head,
+.listing .listing-body {
+  width: 94%;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+.listing .listing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0 16px;
+}
+.listing .listing-head h1 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+}
+.listing .filter-toggle {
+  display: none;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.listing .filter-toggle[aria-expanded="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.listing .filter-toggle:focus-visible,
+.listing .swatch:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.listing .listing-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding-bottom: 32px;
+}
+.listing .listing-results {
+  min-height: 60vh;
+  flex: 1;
+  min-width: 0;
+}
+
+/* filters */
+.listing .listing-filters {
+  position: sticky;
+  top: var(--stick);
+  width: 232px;
+  max-height: calc(100vh - var(--stick) - 12px); /* refined in ProductListing */
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 4px 6px;
+}
+.listing .filter-group {
+  margin-bottom: 22px;
+}
+.listing .filter-group h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.listing .filter-group p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.listing .filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.listing .filter-group input {
+  accent-color: var(--brand);
+}
+.listing .ant-slider-track {
+  background-color: var(--brand) !important;
+}
+.listing .ant-slider-handle::after {
+  background-color: #fff !important;
+  box-shadow: 0 0 0 2px var(--brand) !important;
+}
+.listing .swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 3px;
+}
+.listing .swatches + .filter-clear {
+  margin-top: 8px;
+}
+.listing .swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.listing .swatch.is-multi {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+.listing .swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--brand);
+}
+
+/* product grid: the column count comes from useGrid */
+.listing .listing-grid {
+  display: grid;
+  gap: 26px 16px;
+}
+.products-page.listing .product-obj-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.listing .product-photo {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f5f1f2;
+}
+.listing .product-photo > *,
+.listing .product-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.listing .prod-wishlist {
+  color: var(--brand);
+}
+.listing .product-photo { position: relative; }
+.listing .product-photo img.product-photo-alt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+@media (hover: hover) {
+  .listing .product-obj-card:hover img.product-photo-alt { opacity: 1; }
+}
+.listing .product-photo > .product-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: auto;
+  height: auto;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.listing .product-photo > .product-badge.is-out {
+  background: #fff;
+  color: #b3261e;
+}
+.listing .product-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 8px;
+}
+.listing .product-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listing .product-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.listing .product-price strong {
+  color: var(--brand);
+  font-size: 16px;
+  font-weight: 700;
+}
+.listing .product-price s {
+  color: var(--muted);
+  font-size: 12px;
+}
+.listing .product-colors {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.listing .product-colors .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.listing .product-colors .dot.is-multi {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+.listing .product-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.listing .listing-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  text-align: center;
+}
+.listing .listing-empty > .anticon {
+  margin-bottom: 14px;
+  color: var(--brand);
+  font-size: 44px;
+}
+.listing .listing-empty h2 {
+  margin: 0 0 6px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+.listing .listing-empty p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.listing .listing-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.listing .listing-action:hover {
+  background: var(--brand);
+  color: #fff;
+}
+.listing .clear-all {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.listing .filter-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.listing .filter-clear {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.listing .filter-clear:focus-visible,
+.listing .listing-action:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.listing .listing-pages {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+.listing .listing-pages .ant-pagination-item a {
+  color: var(--ink);
+}
+.listing .listing-pages .ant-pagination-item-active {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+.listing .listing-pages .ant-pagination-item-active a {
+  color: #fff;
+}
+
+/* phones: title and Filters button stay on screen, filters open in a panel under them */
+@media (max-width: 767px) {
+  .products-page.listing {
+    --stick: 134px;
+  }
+  .listing .listing-head {
+    position: sticky;
+    top: var(--stick);
+    z-index: 21;
+    width: 100%;
+    padding: 12px 3%;
+    background: #fff;
+  }
+  .listing .listing-body {
+    display: block;
+  }
+  .listing .filter-toggle {
+    display: inline-block;
+  }
+  .listing .listing-filters {
+    display: none;
+  }
+  .listing .listing-filters.is-open {
+    display: block;
+    top: calc(var(--stick) + 64px);
+    z-index: 20;
+    width: 100%;
+    max-height: 52vh;
+    margin-bottom: 18px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .listing .listing-grid {
+    gap: 20px 10px;
+  }
+}

@@ -57,7 +57,7 @@ const ProtectedRoute = () => {
 
   if (!isValidToken || userRole !== "user") {
     message.info("Please login.");
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   return <Outlet />;

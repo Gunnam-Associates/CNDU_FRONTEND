@@ -1,11 +1,10 @@
 import React from "react";
+import PolicyLayout from "./PolicyLayout";
 
 const ReturnPolicy = () => {
   return (
     <>
-      <div className="terms-container">
-        <h1 className="terms-title">Return Policy</h1>
-        <div className="terms-content">
+      <PolicyLayout title="Return Policy">
           <p>
             If, for any reason, You are not completely satisfied with a purchase
             We invite You to review our policy on refunds and returns. The
@@ -32,43 +31,43 @@ const ReturnPolicy = () => {
             </p>
             <p>
               <strong>
-                No Returns on Ready-Made Products –
-              </strong>
+                No Returns on Ready-Made Products:
+              </strong>{" "}
               Sarees, blouses, and dresses are not eligible for returns. Only fabrics can be considered for return or replacement.
             </p>
             <p>
               <strong>
-                Replacement for Manufacturing Defects –
-              </strong>
+                Replacement for Manufacturing Defects:
+              </strong>{" "}
               We accept replacements for fabrics only if they have a manufacturing defect.
             </p>
             <p>
               <strong>
-                Return Request Timeline –
-              </strong>
+                Return Request Timeline:
+              </strong>{" "}
               Customers must initiate a return request within 2 days of receiving the order.
             </p>
             <p>
               <strong>
-                Proof of Damage Required –
-              </strong>
+                Proof of Damage Required:
+              </strong>{" "}
               A proper unboxing video of the package is mandatory as evidence for any damage claims.
             </p>
             {/* <p>
               <strong>
-              Replacement & Exchange Delivery – 
+              Replacement & Exchange Delivery: 
               </strong>
               Replacement or exchanged products (only for damaged products) will be delivered within 6-7 days.
               </p> */}
             <p>
               <strong>
-                Customer Support Assistance –
-              </strong>
+                Customer Support Assistance:
+              </strong>{" "}
               To request a return or replacement, please contact our support team for further guidance.
             </p>
           </section>
 
-          <section>
+          <section className="policy-contact">
             <h2>Contact Us</h2>
             <p>
               If you have any questions about this Return Policy, please
@@ -87,8 +86,7 @@ const ReturnPolicy = () => {
               </li>
             </ul>
           </section>
-        </div>
-      </div>
+        </PolicyLayout>
     </>
   );
 };

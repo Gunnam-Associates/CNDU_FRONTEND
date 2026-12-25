@@ -8,7 +8,7 @@ const RoleBasedRoute = () => {
   const userRole =   sessionStorage.getItem("userRole");
 
   if (!access_token) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   if(userRole=== "admin"){

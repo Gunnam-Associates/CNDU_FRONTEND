@@ -53,6 +53,7 @@ export const DpAuthRoute = () => {
 		return (
 			<Navigate
 				to="/login"
+				replace
 				state={{ error: "Token expired. Please login again." }}
 			/>
 		);

@@ -9,6 +9,23 @@ export default function App() {
 	const [reviewsToShow, setReviewsToShow] = useState(1);
 	const [scriptLoaded, setScriptLoaded] = useState(false);
 
+	// one card on phones, two on tablets, three on laptops
+	useEffect(() => {
+		const phone = window.matchMedia("(max-width: 767px)");
+		const tablet = window.matchMedia("(max-width: 1023px)");
+		const update = () => {
+			setReviewsToShow(phone.matches ? 1 : tablet.matches ? 2 : 3);
+			setCurrentIndex(0);
+		};
+		update();
+		phone.addEventListener("change", update);
+		tablet.addEventListener("change", update);
+		return () => {
+			phone.removeEventListener("change", update);
+			tablet.removeEventListener("change", update);
+		};
+	}, []);
+
 	useEffect(() => {
 		// 1. Check if Google Maps script is already loaded
 		if (window.google && window.google.maps) {
@@ -62,7 +79,7 @@ export default function App() {
 	};
 
 	const handleRightClick = () => {
-		if (currentIndex < reviews.length - 1) {
+		if (currentIndex < reviews.length - reviewsToShow) {
 			setCurrentIndex(currentIndex + 1);
 		}
 	};
@@ -86,8 +103,8 @@ export default function App() {
 		<div className="App">
 			<div className="google-reviews2">
 				{currentIndex > 0 && (
-					<button className="scroll-button left" onClick={handleLeftClick}>
-						◀
+					<button className="scroll-button left" aria-label="Previous review" onClick={handleLeftClick}>
+						‹
 					</button>
 				)}
 				<div className="reviews-container">
@@ -95,24 +112,29 @@ export default function App() {
 						.slice(currentIndex, currentIndex + reviewsToShow)
 						.map((review, index) => (
 							<div className="review-card" key={index}>
-								<div className="profile">
+								<div className="review-top">
 									<img
 										className="review-profile-pic"
 										src={review.profile_photo_url}
-										alt={review.author_name || "Anonymous"}
+										referrerPolicy="no-referrer"
+										alt=""
+										width="40"
+										height="40"
 									/>
+									<div>
+										<div className="review-header">
+											<strong>{review.author_name || "Anonymous"}</strong>
+										</div>
+										<div className="stars">{renderStars(review.rating)}</div>
+									</div>
 								</div>
-								<div className="review-header">
-									<strong>{review.author_name || "Anonymous"}</strong>
-								</div>
-								<div className="stars">{renderStars(review.rating)}</div>
 								<div className="review-description">{review.text}</div>
 							</div>
 						))}
 				</div>
-				{currentIndex < reviews.length - 1 && (
-					<button className="scroll-button right" onClick={handleRightClick}>
-						▶
+				{currentIndex < reviews.length - reviewsToShow && (
+					<button className="scroll-button right" aria-label="Next review" onClick={handleRightClick}>
+						›
 					</button>
 				)}
 			</div>

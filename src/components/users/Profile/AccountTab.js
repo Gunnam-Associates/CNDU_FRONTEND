@@ -1,106 +1,76 @@
 import React, { useState, useEffect } from "react";
-import { Form, Input, Button, Modal } from "antd";
+import { Form, Input, Button, Modal, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import Heading from "../Heading/Heading";
 import { fetchUserDetails, updateUserProfile } from "../../../store/userInfoSlice";
+import "../AddressModal/AddressModal.css"; // same popup look as the address form
 
 const AccountTab = () => {
   const { apiurl, access_token } = useSelector((state) => state.auth);
-  const { user, userdatasloading } = useSelector((state) => state.user);
-  const [form] = Form.useForm(); // Initialize the form
-  const [isModalVisible, setIsModalVisible] = useState(false); // Track modal visibility
+  const { user, updateprofileloading } = useSelector((state) => state.user);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [form] = Form.useForm();
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (!userdatasloading) {
-      form.setFieldsValue({
-        username: user.username || "",
-        phone_number: user.phone_number || "",
-        email: user.email || "",
-      });
-    }
-  }, [userdatasloading, user, form]);
-
-  useEffect(() => {
-    dispatch(fetchUserDetails({ apiurl, access_token })).unwrap();
+    dispatch(fetchUserDetails({ apiurl, access_token }));
   }, [apiurl, access_token, dispatch]);
 
-  // Function to show the modal
-  const showModal = () => {
-    setIsModalVisible(true);
-  };
-
-  // Function to handle cancel (close modal)
-  const handleCancel = () => {
-    setIsModalVisible(false);
-  };
-
-  // Function to handle form submission when saving changes
-  const handleSave = (values) => {
-    // console.log("values",values)
-    dispatch(updateUserProfile({ apiurl, access_token, data: values }))
-      .then(() => {
-        setIsModalVisible(false); // Close modal after saving
-      })
-      .catch((error) => {
-        // console.log("Error updating user details:", error);
-      });
+  const handleSave = async (values) => {
+    try {
+      await dispatch(updateUserProfile({ apiurl, access_token, data: values })).unwrap();
+      dispatch(fetchUserDetails({ apiurl, access_token }));
+      setIsModalVisible(false);
+    } catch (error) {
+      // keep the popup open so what was typed is not lost
+      message.error("Could not save your details. Please try again later.");
+    }
   };
 
   return (
     <div className="account-tab">
-      <Heading>Account Information</Heading>
-      <Form
-        form={form} // Bind the form instance
-        layout="vertical"
-        className="account-form"
-      >
-        <Form.Item label="User Name" name="username">
-          <Input readOnly />
-        </Form.Item>
-        <Form.Item label="Phone Number" name="phone_number">
-          <Input readOnly />
-        </Form.Item>
-        <Form.Item label="Email" name="email">
-          <Input readOnly />
-        </Form.Item>
-
-        {/* Button to trigger modal */}
-        <Button type="primary" onClick={showModal}>
-          Edit
+      <div className="account-card">
+        <span className="account-avatar" aria-hidden="true">
+          {user?.username?.charAt(0).toUpperCase()}
+        </span>
+        <h2>{user?.username}</h2>
+        <p>{user?.phone_number}</p>
+        <p>{user?.email}</p>
+        <Button type="primary" onClick={() => setIsModalVisible(true)}>
+          Edit details
         </Button>
-      </Form>
+      </div>
 
-      {/* Modal for editing user details */}
       <Modal
-        title="Edit Account Information"
-        visible={isModalVisible}
-        onCancel={handleCancel}
-        footer={null} // Hide default footer
+        className="addr-modal"
+        title="Edit details"
+        open={isModalVisible}
+        onOk={() => form.submit()}
+        onCancel={() => setIsModalVisible(false)}
+        confirmLoading={updateprofileloading}
+        okText="Save"
+        destroyOnClose
+        centered
       >
         <Form
-          form={form} // Use the same form instance to edit values
+          form={form}
           layout="vertical"
-          onFinish={handleSave} // Trigger save when form is submitted
+          preserve={false}
+          initialValues={{
+            username: user?.username || "",
+            phone_number: user?.phone_number || "",
+            email: user?.email || "",
+          }}
+          onFinish={handleSave}
         >
-          <Form.Item label="User Name" name="username">
-            <Input />
+          <Form.Item label="Name" name="username">
+            <Input autoComplete="name" />
           </Form.Item>
-          <Form.Item label="Phone Number" name="phone_number">
-            <Input />
+          <Form.Item label="Phone number" name="phone_number">
+            <Input inputMode="tel" autoComplete="tel" />
           </Form.Item>
           <Form.Item label="Email" name="email">
-            <Input />
+            <Input type="email" autoComplete="email" />
           </Form.Item>
-
-          <div className="action-buttons">
-            <Button htmlType="submit" type="primary">
-              Save
-            </Button>
-            <Button onClick={handleCancel} style={{ marginLeft: 8 }}>
-              Cancel
-            </Button>
-          </div>
         </Form>
       </Modal>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import {
   fetchCartItems,
@@ -9,25 +9,10 @@ import {
 } from "../../../store/cartSlice";
 
 import { placeOrder } from "../../../store/orderSlice";
-import {
-  Card,
-  Steps,
-  InputNumber,
-  Table,
-  Form,
-  message,
-  Input,
-  Modal,
-  Typography,
-  Collapse,
-  Button,
-  Tooltip,
-  Spin,
-  Select,
-} from "antd";
+import { InputNumber, Form, message, Modal, Button, Tooltip } from "antd";
 import "antd/dist/reset.css";
 
-import { ApiFilled, DeleteOutlined, FlagFilled, LoadingOutlined } from "@ant-design/icons";
+import { LoadingOutlined } from "@ant-design/icons";
 import "../PHONEPE/Phonepay.css";
 import "./Cart.css";
 import {
@@ -37,21 +22,18 @@ import {
 } from "../../../store/userAdressSlice";
 import { createOrder } from "../../../store/paymentSlice";
 
-import Loader from "../../Loader/Loader";
+import { LoaderOverlay } from "../../Loader/Loader";
 import { fetchUserDetails } from "../../../store/userInfoSlice";
 import emptycartimg from "./emptycart.png";
 import Sale from "./Sale";
 import CouponInput from "./CouponInput";
+import AddressModal from "../AddressModal/AddressModal";
 import { resetCoupon, hydrateCouponFromCart } from "../../../store/couponSlice";
-
-const { Step } = Steps;
-const { Text, Title } = Typography;
-const { Panel } = Collapse;
 
 const Cart = () => {
   const dispatch = useDispatch();
   const { apiurl, access_token } = useSelector((state) => state.auth);
-  const { items, cartloading } = useSelector((state) => state.cart);
+  const { items, cartloading, carterror } = useSelector((state) => state.cart);
   const { appliedCoupon, discountAmount } = useSelector((state) => state.coupon);
 
   const { user, userdatasloading } = useSelector((state) => state.user);
@@ -118,16 +100,8 @@ const Cart = () => {
     dispatch(fetchUserDetails({ apiurl, access_token }));
   }, [access_token]); // Removed appliedCoupon to avoid infinite loop
 
-  const countryCodes = [
-    // { code: "+1", country: "United States" },
-    // { code: "+44", country: "United Kingdom" },
-    { code: "+91", country: "India" },
-    // { code: "+81", country: "Japan" },
-    // { code: "+61", country: "Australia" },
-  ];
-
   useEffect(() => {
-    setCartItems(items.items);
+    setCartItems(items?.items || []); // missing until the cart loads, or if loading fails
     if (items.total_price !== items.discounted_total_price) {
       setDiscount(true);
     }
@@ -541,22 +515,6 @@ const Cart = () => {
     setIsPrebooking(false);
   }, [cartItems]);
 
-  if (pincodeLoading) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          marginTop: "300px",
-          marginBottom: "300px",
-        }}
-      >
-        <Spin />
-      </div>
-    );
-  }
-
   const handleRemoveNoStockItems = () => {
     Promise.all(
       outofStockArray.map((obj) => {
@@ -653,25 +611,6 @@ const Cart = () => {
     currentStep < steps.length - 1 && setCurrentStep(currentStep + 1);
   const prev = () => currentStep > 0 && setCurrentStep(currentStep - 1);
 
-  if (userdatasloading)
-    return (
-      <div style={{ margin: "90vh auto" }}>
-        <Loader />
-      </div>
-    );
-  if (addresserror)
-    return (
-      <div style={{ margin: "90vh auto" }}>
-        <Loader />
-      </div>
-    );
-  if (cartloading)
-    return (
-      <div style={{ margin: "90vh auto" }}>
-        <Loader />
-      </div>
-    );
-
   const handleIncrease = (id, step, totalitem) => {
     console.log("totalitem", totalitem);
     if (
@@ -748,365 +687,95 @@ const Cart = () => {
 
   const total = items.total_price;
 
-  const columns = [
-    {
-      key: "action",
-      align: "center",
-      render: (_, record) => {
-        return (
-          <DeleteOutlined
-            className="cart_delete"
-            onClick={() => handleRemove(record.key)}
-          />
-        );
-      },
-    },
-    {
-      title: "Product",
-      dataIndex: "product",
-      key: "product",
-      render: (product, record) => {
-        const sizeexist =
-          record.product.size && record.product.size !== ""
-            ? record.product.size
-            : null;
-        const firstImage = product.images?.[0]?.image
-          ? `${apiurl}${product.images[0].image}`
-          : "no url is getting";
-        return (
-          <div className="product-row" align="middle">
-            <div>
-              <img src={firstImage} alt={product.name} />
-            </div>
-            <div>
-              <p className="" style={{ marginBottom: "0px" }}>
-                {product.product.length > 10
-                  ? `${product.product.substring(0, 20)}...`
-                  : product.product}
-              </p>
-              <p className="product-color">Color: {record.color}</p>
+  const busy = cartloading || userdatasloading || !!addresserror || pincodeLoading || Updatingloading || placingorderloading;
+  const couponOff = appliedCoupon && discountAmount > 0 ? discountAmount : 0;
+  const address = addresses?.data?.find((a) => a.id === selectedAddress);
 
-              {sizeexist ? (
-                <p className="product-color">Size: {sizeexist}</p>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "quantity",
-      render: (quantity, record) => {
-        const isFabric = record.product.type === "fabric";
+  const renderItem = (record, editable) => {
+    const { product, quantity } = record;
+    const isFabric = product.type === "fabric";
+    const min = 1;
+    const step = isFabric && product.zero_p ? 0.5 : 1;
+    const discounted = Number(product.discount_price) < Number(product.price);
+    const image = product.images?.[0]?.image;
+    let updatedValue = quantity;
+    const commit = () =>
+      handleQuantityChange(record.key, updatedValue, product.type, record);
 
-        const min = isFabric ? 1 : 1;
-        const step = isFabric && record?.product?.zero_p ? 0.5 : 1;
-
-        console.log(step);
-
-        let updatedValue = quantity;
-
-        return (
-          <>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <button
-                onClick={() => handleDecrease(record.key, step)}
-                style={{
-                  padding: "5px 12px",
-                  cursor: "pointer",
-                  backgroundColor: "rgb(255 167 199)",
-                  border: "1px solid #ccc",
-                  color: "white",
-                  borderRadius: "8px",
-                }}
-                disabled={updatedValue <= min}
-              >
-                -
-              </button>
-              <InputNumber
-                controls={false}
-                min={min}
-                step={step}
-                value={updatedValue}
-                max={1000}
-                onChange={(value) => {
-                  updatedValue = value;
-                }}
-                onBlur={() => {
-                  handleQuantityChange(
-                    record.key,
-                    updatedValue,
-                    record.product.type,
-                    record
-                  );
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    handleQuantityChange(
-                      record.key,
-                      updatedValue,
-                      record.product.type,
-                      record
-                    );
-                  }
-                }}
-                className="quantity-input"
-                style={{ width: "80px" }}
-              />
-              <button
-                onClick={() => handleIncrease(record.key, step, record)}
-                style={{
-                  padding: "5px 10px",
-                  cursor: "pointer",
-                  color: "white",
-
-                  border: "1px solid #ccc",
-                  backgroundColor: "rgb(255 167 199)",
-                  borderRadius: "8px",
-                }}
-                disabled={updatedValue >= 1000}
-              >
-                +
-              </button>
-              {isFabric && <span> meters</span>}
-            </div>
-
-            <Modal
-              title={
-                <span
-                  style={{
-                    textDecoration: "underline",
-                    textDecorationColor: "#f24c88",
-                    textUnderlineOffset: "3px",
+    return (
+      <li key={record.key} className="crt-item">
+        {image ? <img src={`${apiurl}${image}`} alt="" /> : <span className="crt-nophoto" />}
+        <div className="crt-info">
+          <h3>{product.product}</h3>
+          <p>
+            {record.color}
+            {product.size ? ` · Size ${product.size}` : ""}
+          </p>
+          <p>
+            {discounted && <s>₹{Number(product.price)}</s>} ₹
+            {Number(discounted ? product.discount_price : product.price)}
+            {isFabric && " per meter"}
+          </p>
+          {editable ? (
+            <div className="crt-controls">
+              <div className="crt-qty">
+                <button type="button" aria-label="Decrease quantity" onClick={() => handleDecrease(record.key, step)} disabled={quantity <= min}>
+                  −
+                </button>
+                <InputNumber
+                  controls={false}
+                  min={min}
+                  step={step}
+                  max={1000}
+                  value={quantity}
+                  aria-label={`Quantity of ${product.product}`}
+                  onChange={(value) => {
+                    updatedValue = value;
                   }}
-                >
-                  Pre Booking Products
-                </span>
-              }
-              destroyOnClose
-              onCancel={() => setPrebookingModel(false)}
-              onClose={() => setPrebookingModel(false)}
-              open={prebookingModel}
-              footer={[
-                <Button
-                  key="submit"
-                  type="primary"
-                  style={{ backgroundColor: "#f24c88" }}
-                  onClick={handlePrebooking}
-                >
-                  Pre-book
-                </Button>,
-              ]}
-            >
-              {prebookingarray?.length > 0 ? (
-                prebookingarray.map((item, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      marginBottom: "16px",
-                      borderBottom: "1px solid #f0f0f0",
-                      paddingBottom: "8px",
-                    }}
-                  >
-                    <p>
-                      <strong>Product Name:</strong>{" "}
-                      <b style={{ color: "#f24c88", fontWeight: "bolder" }}>
-                        {item.itemname}
-                      </b>
-                    </p>
-
-                    <p>
-                      <strong>You have entered:</strong> {item.Totalstockneed}{" "}
-                      pieces
-                    </p>
-                    <p>
-                      <strong>Current stock available:</strong> {item.stock}
-                    </p>
-                    {item?.pre_book_eligible ? (
-                      <p>
-                        <strong>
-                          Pre booking upto : {item.pre_book_quantity}
-                        </strong>{" "}
-                        {}
-                      </p>
-                    ) : (
-                      ""
-                    )}
-
-                    {item?.pre_book_eligible ? (
-                      <p>
-                        <strong>Eligible for perbooking{}</strong> {}
-                      </p>
-                    ) : (
-                      <p>
-                        <strong>Not eligible for perbooking {}</strong> {}
-                      </p>
-                    )}
-
-                    {}
-
-                    {item.Totalstockneed >
-                      item.pre_book_quantity + item.stock &&
-                    item?.pre_book_eligible ? (
-                      <p style={{ color: "#FF7F7F" }}>
-                        <strong>Shortage For Pre_Book :</strong>{" "}
-                        {item.Totalstockneed > item.pre_book_quantity
-                          ? item.Totalstockneed - item.pre_book_quantity
-                          : 0}{" "}
-                        pieces
-                      </p>
-                    ) : (
-                      ""
-                    )}
-                    <p>
-                      <strong>Note:</strong> Pre-booking order will deliver
-                      within 20-25 days.
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <p>No items available for pre-booking.</p>
-              )}
-            </Modal>
-          </>
-        );
-      },
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      render: (price, record) => {
-        let isItemDiscount =
-          record.product.discount_price < record.product.price;
-        let isFabric = record.product.type === "fabric";
-
-        return (
-          <>
-            {isItemDiscount ? (
-              <>
-                <span style={{ textDecoration: "line-through", color: "red" }}>
-                  ₹ {Number(record.product.price)}
-                </span>
-                <br />
-                <span style={{ color: "green", fontWeight: "bold" }}>
-                  ₹ {Number(record.product.discount_price)}
-                </span>
-              </>
-            ) : (
-              <>
-                <span>₹ {Number(record.product.price)}</span>
-              </>
-            )}
-            {isFabric && <span> per meter</span>}
-          </>
-        );
-      },
-    },
-    {
-      title: "Subtotal",
-      dataIndex: "quantity",
-      key: "subtotal",
-      render: (quantity, record) => {
-        const isFabric = record.product.type === "fabric";
-        return `₹ ${quantity * record.product.discount_price}`;
-      },
-    },
-  ];
-
-  const columns2 = [
-    {
-      title: "Product",
-      dataIndex: "product",
-      width: 100,
-      key: "product",
-      render: (product, record) => {
-        const sizeexist =
-          record.product.size && record.product.size !== ""
-            ? record.product.size
-            : null;
-
-        const firstImage = product.images?.[0]?.image
-          ? `${apiurl}${product.images[0].image}`
-          : "no url is getting";
-        return (
-          <div className="coloumn2-product-row" align="middle">
-            <div>
-              <img src={firstImage} alt={product.name} />
-            </div>
-            <div>
-              <p className="" style={{ marginBottom: "0px" }}>
-                {product.product.length > 10
-                  ? `${product.product.substring(0, 10)}...`
-                  : product.product}
-              </p>
-
-              <p className="product-color">Color: {record.color}</p>
-              {sizeexist ? (
-                <p className="product-color">Size: {sizeexist}</p>
-              ) : null}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "quantity",
-      width: 50,
-      render: (quantity) => {
-        return <span>{quantity}</span>;
-      },
-    },
-
-    {
-      title: "Price",
-      dataIndex: "price",
-      key: "price",
-      width: 60,
-      render: (price, record) => {
-        let isItemDiscount =
-          record.product.discount_price < record.product.price;
-        let isFabric = record.product.type === "fabric";
-
-        return (
-          <div>
-            {isItemDiscount ? (
-              <div>
-                <span style={{ textDecoration: "line-through", color: "red" }}>
-                  ₹ {record.product.price}
-                </span>
-                <br />
-                <span style={{ color: "green", fontWeight: "bold" }}>
-                  ₹ {record.product.discount_price}
-                </span>
+                  onBlur={commit}
+                  onPressEnter={commit}
+                />
+                <button type="button" aria-label="Increase quantity" onClick={() => handleIncrease(record.key, step, record)} disabled={quantity >= 1000}>
+                  +
+                </button>
               </div>
-            ) : (
-              <div>
-                <span>₹ {record.product.price}</span>
-              </div>
-            )}
-            {isFabric && <span> per meter</span>}
-          </div>
-        );
-      },
-    },
-    {
-      title: "Subtotal",
-      dataIndex: "quantity",
-      key: "subtotal",
-      width: 50,
-      render: (quantity, record) => {
-        const isFabric = record.product.type === "fabric";
-        return `₹ ${quantity * record.product.discount_price}`;
-      },
-    },
-  ];
+              {isFabric && <span>meters</span>}
+              <button type="button" className="crt-link" onClick={() => handleRemove(record.key)}>
+                Remove
+              </button>
+            </div>
+          ) : (
+            <p>
+              Qty {quantity}
+              {isFabric && " meters"}
+            </p>
+          )}
+        </div>
+        <strong className="crt-subtotal">₹{quantity * product.discount_price}</strong>
+      </li>
+    );
+  };
+
+  const renderBill = (delivery) => (
+    <dl className="crt-bill">
+      <div><dt>Total price</dt><dd>₹{total}</dd></div>
+      {discount && total - items?.discounted_total_price > 0 && (
+        <div className="crt-off"><dt>Discount</dt><dd>- ₹{total - items?.discounted_total_price}</dd></div>
+      )}
+      {couponOff > 0 && (
+        <div className="crt-off"><dt>Coupon ({appliedCoupon.code})</dt><dd>- ₹{couponOff.toFixed(0)}</dd></div>
+      )}
+      {delivery ? <div><dt>Delivery charges</dt><dd>+ ₹{delivery}</dd></div> : null}
+      <div className="crt-total">
+        <dt>To pay</dt>
+        <dd>
+          ₹{couponOff || delivery
+            ? Math.max(0, (items?.discounted_total_price || 0) - couponOff + (delivery || 0)).toFixed(0)
+            : items?.discounted_total_price}
+        </dd>
+      </div>
+    </dl>
+  );
 
   const showError = () => {
     const msg = message.error("Error in payment please try again.");
@@ -1249,555 +918,182 @@ const Cart = () => {
 
   return (
     <>
-      <div className="Whole_Cart">
-        {/* <img
-          alt="cndu-prods-banner"
-          className="banner"
-          src="./productpageBanner.png"
-          style={{ width: "100%" }}
-        ></img> */}
+      <main className="crt">
+        {busy && <LoaderOverlay />}
+        <ol className="crt-steps">
+          {steps.slice(0, 3).map((step, index) => (
+            <li
+              key={step.title}
+              className={index <= currentStep ? "on" : ""}
+              aria-current={index === currentStep ? "step" : undefined}
+            >
+              {index + 1}. {step.title}
+            </li>
+          ))}
+        </ol>
 
-        <div className="Cartpage1">
-          <div className="steps-cont">
-            <Steps current={currentStep}>
-              {steps.map((step, index) => (
-                <Step
-                  key={index}
-                  title={step.title}
-                  className={
-                    currentStep === index
-                      ? "active-step"
-                      : currentStep > index
-                      ? "completed-step"
-                      : "next-step"
-                  }
-                />
-              ))}
-            </Steps>
-            <div className="steps-content">
-              {emptycart ? (
-                currentStep === 0 && (
-                  <div style={{ display: "flex", justifyContent: "center" }}>
-                    <img
-                      alt="cndu-empty-cart"
-                      className="emptycarticon"
-                      src={emptycartimg}
-                    />
-                  </div>
-                )
-              ) : (
-                <>
-                  {currentStep === 0 && (
-                    <div className="cart-page-0-row">
-                      <div className="cart-page-0-col main-content">
-                        <Table
-                          dataSource={cartData}
-                          columns={columns}
-                          pagination={false}
-                          className="cart-table"
-                        />
-                      </div>
-                      <div className="cart-page-0-col side-content">
-                        <div className="cart-summary">
-                          {Updatingloading ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                              }}
-                            >
-                              <Spin />
-                            </div>
-                          ) : (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginTop: "20px",
-                              }}
-                            >
-                              <Text>Total Cart price </Text>
-                              <Text>₹ {total}</Text>
-                            </div>
-                          )}
+        {carterror && !busy && (
+          <p className="crt-empty" role="alert">Could not load your cart. Please refresh the page.</p>
+        )}
 
-                          {discount ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginTop: "20px",
-                              }}
-                            >
-                              <Text>Discount Price</Text>
-                              <Text style={{ color: "green" }}>
-                                - ₹{total - items?.discounted_total_price}
-                              </Text>
-                            </div>
-                          ) : (
-                            ""
-                          )}
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              marginTop: "20px",
-                            }}
-                          >
-                            <Text strong>Total Net Price</Text>
-                            <Text style={{ color: "black" }}>
-                              ₹{items?.discounted_total_price}
-                            </Text>
-                          </div>
-
-                          {/* ── Coupon Input ── */}
-                          <CouponInput apiurl={apiurl} access_token={access_token} />
-
-                          {/* Coupon discount row */}
-                          {appliedCoupon && discountAmount > 0 && (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginTop: "10px",
-                              }}
-                            >
-                              <Text style={{ color: "#2e7d32" }}>Coupon ({appliedCoupon.code})</Text>
-                              <Text style={{ color: "#2e7d32" }}>- ₹{discountAmount.toFixed(0)}</Text>
-                            </div>
-                          )}
-
-                          {/* Net after coupon */}
-                          {appliedCoupon && discountAmount > 0 && (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                marginTop: "8px",
-                                borderTop: "1px dashed #e0e0e0",
-                                paddingTop: "8px",
-                              }}
-                            >
-                              <Text strong>After Coupon</Text>
-                              <Text strong style={{ color: "#7c4dff" }}>
-                                ₹{Math.max(0, (items?.discounted_total_price || 0) - discountAmount).toFixed(0)}
-                              </Text>
-                            </div>
-                          )}
-
-                          <Sale amount={items?.discounted_total_price} />
-
-                          <div className="checkout-button">
-                            <Button
-                              onClick={ProceedToCheckOut}
-                              className="proceed-button"
-                            >
-                              Proceed to Checkout
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {currentStep === 1 && (
-                <div className="Pyament_content">
-                  <Card
-                    title={
-                      <div className="select-addr-card-head">
-                        <div>Select Address</div>
-                        <div className="Place_Order_button_div">
-                          <Button
-                            className="Place_Order_button"
-                            onClick={() => setIsModalVisible(true)}
-                          >
-                            Add Address
-                          </Button>
-                        </div>
-                      </div>
-                    }
-                    className="address-card"
-                  >
-                    <div className="address-details">
-                      <div>
-                        {addresses?.data && addresses.data.length > 0 ? (
-                          <Collapse accordion>
-                            {addresses.data.map((item) => (
-                              <Panel
-                                key={item.id}
-                                header={
-                                  <div
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "space-between",
-                                    }}
-                                  >
-                                    <span>{item.address}</span>
-                                    <input
-                                      type="radio"
-                                      checked={selectedAddress === item.id}
-                                      onChange={() => SelectAddress(item.id)}
-                                      style={{
-                                        cursor: "pointer",
-                                        accentColor: "#f24c88",
-                                        width: "18px",
-                                        height: "18px",
-                                      }}
-                                    />
-                                  </div>
-                                }
-                              >
-                                <div>
-                                  <div>
-                                    <p>
-                                      <strong>City:</strong> {item.city}
-                                    </p>
-                                    <p>
-                                      <strong>State:</strong> {item.state}
-                                    </p>
-                                    <p>
-                                      <strong>Pincode:</strong> {item.pincode}
-                                    </p>
-
-                                    {item?.phone_no ? (
-                                      <p>
-                                        <strong>Number:</strong> {item.phone_no}
-                                      </p>
-                                    ) : (
-                                      <p>
-                                        <strong>Number:</strong>{" "}
-                                        <em>
-                                          Not provided. Please add it using the
-                                          Edit option below.
-                                        </em>
-                                      </p>
-                                    )}
-                                  </div>
-
-                                  {/*  Here I Need To Add The Number  */}
-
-                                  <Button
-                                    type="text"
-                                    onClick={() => handleEdit(item)}
-                                  >
-                                    Edit
-                                  </Button>
-                                </div>
-                              </Panel>
-                            ))}
-                          </Collapse>
-                        ) : (
-                          ""
-                        )}
-                        {}
-                      </div>
-                    </div>
-                  </Card>
-                </div>
-              )}
-              <div className="prev_next_but">
-                {currentStep === 1 && (
-                  <Button onClick={prev} primary>
-                    Previous
-                  </Button>
-                )}
-
-                {currentStep === 1 && (
-                  <Button onClick={handleShipping} primary>
-                    Next
-                  </Button>
-                )}
-              </div>
-              {}
-              {placingorderloading ? (
-                <div
-                  style={{
-                    width: "80%",
-                    margin: "0px auto",
-                    display: "flex",
-                    gap: "50px",
-                    alignItems: "center",
-                    flexDirection: "column",
-                    marginTop: "20px",
-                  }}
-                >
-                  <h3> Please Wait Your Order Is Processing </h3>
-                  <Spin />
-                </div>
-              ) : (
-                currentStep === 2 && (
-                  <div className="Row2">
-                    {pincodeLoading ? (
-                      <div className="centered-spinner">
-                        <Spin />
-                      </div>
-                    ) : (
-                      <div className="step3">
-                        <div className="delivery-address-products">
-                          <div className="delivery-address-card">
-                            {isPrebooking ? (
-                              <div className="flex-between">
-                                <h4>Pre-Booking Estimated Delivery:</h4>
-                                <h5>20-25 days</h5>
-                              </div>
-                            ) : (
-                              <div className="header-line">
-                                <h4>Estimated Delivery:</h4>
-                                <h5>7-10 days</h5>
-                              </div>
-                            )}
-
-                            {deliveryOption === "Home" ? (
-                              <div className="header-line">
-                                <h4>Delivery Address:</h4>
-                                <h5>
-                                  {
-                                    addresses?.data?.find(
-                                      (address) =>
-                                        address.id === selectedAddress
-                                    )?.address
-                                  }
-                                </h5>
-                              </div>
-                            ) : (
-                              <div className="header-line">
-                                <h4>Pickup In Store</h4>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="table2-products">
-                            <Table
-                              dataSource={cartData}
-                              columns={columns2}
-                              pagination={false}
-                              className="cart-table2"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="Order_Summary_container">
-                          <Card
-                            className="OrderSummary"
-                            title={
-                              <Title
-                                level={5}
-                                style={{
-                                  fontWeight: "bold",
-                                  fontSize: "20px",
-                                }}
-                              >
-                                Order Summary
-                              </Title>
-                            }
-                            bordered
-                          >
-                            <div
-                              style={{
-                                marginTop: "20px",
-                                display: "flex",
-                                justifyContent: "space-between",
-                                color: "red",
-                              }}
-                            >
-                              <Text strong>Actual Total</Text>
-                              <Text strong>₹ {total}</Text>
-                            </div>
-
-                            {discount && (
-                              <div
-                                className="flex-between"
-                                style={{
-                                  marginTop: "20px",
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                <Text strong>Discount price</Text>
-                                <Text style={{ color: "green" }}>
-                                  - ₹{total - items?.discounted_total_price}
-                                </Text>
-                              </div>
-                            )}
-
-                            {/* Coupon discount in Order Summary */}
-                            {appliedCoupon && discountAmount > 0 && (
-                              <div
-                                className="flex-between"
-                                style={{
-                                  marginTop: "20px",
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                <Text strong style={{ color: "#2e7d32" }}>Coupon ({appliedCoupon.code})</Text>
-                                <Text style={{ color: "#2e7d32" }}>- ₹{discountAmount.toFixed(0)}</Text>
-                              </div>
-                            )}
-
-                            {deliveryCharge && (
-                              <div
-                                className="flex-between"
-                                style={{
-                                  marginTop: "20px",
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                <Text strong>Delivery Charges</Text>
-                                <Text>₹{deliveryCharge}</Text>
-                              </div>
-                            )}
-
-                            <div
-                              className="flex-between"
-                              style={{
-                                marginTop: "20px",
-                                display: "flex",
-                                justifyContent: "space-between",
-                              }}
-                            >
-                              <Text strong>Total Net</Text>
-                              <Text style={{ color: "green" }}>
-                                ₹{Math.max(0, (items?.discounted_total_price || 0) - discountAmount + (deliveryCharge || 0)).toFixed(0)}
-                              </Text>
-                            </div>
-                            <Sale amount={items?.discounted_total_price} />
-                            <Tooltip
-                              title={
-                                phonepeUrlLoading || placingorderloading
-                                  ? "Your order is being processed"
-                                  : "Click to place your order"
-                              }
-                            >
-                              <Button
-                                onClick={handleTestingOrder}
-                                className="Place_Order_button"
-                                // loading={
-                                //   phonepeUrlLoading || placingorderloading
-                                // }
-                                type="primary"
-                                aria-label="Place Order"
-                              >
-                                {phonepeUrlLoading
-                                  ? "Processing..."
-                                  : "Place Order"}
-                              </Button>
-                            </Tooltip>
-                          </Card>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )
-              )}
-
-              {currentStep === 2 && !pincodeLoading && !placingorderloading && (
-                <>
-                  <Button onClick={prev} primary>
-                    Previous
-                  </Button>
-                </>
-              )}
-
-              {currentStep === 3 && (
-                <div>
-                  <Card className="order-summary">
-                    <h3>You Have successfully Placed the Order</h3>
-                    <Button onClick={() => { dispatch(resetCoupon()); Navigate("/profile"); }}>
-                      Go to Profile for Orders
-                    </Button>
-                  </Card>
-                </div>
-              )}
+        {currentStep === 0 && !carterror &&
+          (emptycart ? (
+            <div className="crt-empty" hidden={busy}>
+              <img alt="Your cart is empty" src={emptycartimg} />
+              <Link className="crt-btn" to="/fabrics">Shop fabrics</Link>
             </div>
-            <div style={{ marginTop: 20 }}></div>
-          </div>
-        </div>
+          ) : (
+            <div className="crt-grid">
+              <section className="crt-card">
+                <ul>{cartData.map((record) => renderItem(record, true))}</ul>
+              </section>
+              <aside className="crt-card crt-side">
+                <CouponInput apiurl={apiurl} access_token={access_token} />
+                {renderBill()}
+                <Sale amount={items?.discounted_total_price} />
+                <button type="button" className="crt-btn wide" onClick={ProceedToCheckOut}>
+                  Proceed to checkout
+                </button>
+              </aside>
+            </div>
+          ))}
 
+        {currentStep === 1 && (
+          <div className="crt-grid">
+            <section>
+              <div className="crt-head">
+                <h2>Deliver to</h2>
+                <button type="button" className="crt-btn outline" onClick={() => setIsModalVisible(true)}>
+                  Add address
+                </button>
+              </div>
+              <div className="crt-addresses">
+                {addresses?.data?.map((item) => (
+                  <div key={item.id} className={`crt-card crt-address ${selectedAddress === item.id ? "picked" : ""}`}>
+                    <label>
+                      <input
+                        type="radio"
+                        name="address"
+                        checked={selectedAddress === item.id}
+                        onChange={() => SelectAddress(item.id)}
+                      />
+                      <span>
+                        <strong>{item.address}</strong>
+                        <span>{item.city} {item.pincode}, {item.state}</span>
+                        <span>{item.phone_no || <em>Phone number not provided. Add it with Edit.</em>}</span>
+                      </span>
+                    </label>
+                    <button type="button" className="crt-link" onClick={() => handleEdit(item)}>
+                      Edit
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <aside className="crt-card crt-side">
+              {renderBill()}
+              <button type="button" className="crt-btn wide" onClick={handleShipping}>Next</button>
+              <button type="button" className="crt-link center" onClick={prev}>Previous</button>
+            </aside>
+          </div>
+        )}
+
+        {placingorderloading ? (
+          <div className="crt-empty">
+            <h2>Please wait, your order is processing</h2>
+          </div>
+        ) : (
+          currentStep === 2 && (
+            <div className="crt-grid">
+              <section>
+                <div className="crt-card">
+                  <p>
+                    <strong>{isPrebooking ? "Pre-booking estimated delivery:" : "Estimated delivery:"}</strong>{" "}
+                    {isPrebooking ? "20-25 days" : "7-10 days"}
+                  </p>
+                  {deliveryOption === "Home" ? (
+                    <p><strong>Delivery address:</strong> {address?.address}</p>
+                  ) : (
+                    <p><strong>Pickup in store</strong></p>
+                  )}
+                </div>
+                <div className="crt-card">
+                  <ul>{cartData.map((record) => renderItem(record, false))}</ul>
+                </div>
+              </section>
+              <aside className="crt-card crt-side">
+                <h2>Order summary</h2>
+                {renderBill(deliveryCharge)}
+                <Sale amount={items?.discounted_total_price} />
+                <Tooltip
+                  title={phonepeUrlLoading || placingorderloading ? "Your order is being processed" : "Click to place your order"}
+                >
+                  <button type="button" className="crt-btn wide" onClick={handleTestingOrder}>
+                    {phonepeUrlLoading ? "Processing..." : "Place order"}
+                  </button>
+                </Tooltip>
+                <button type="button" className="crt-link center" onClick={prev}>Previous</button>
+              </aside>
+            </div>
+          )
+        )}
+
+        {currentStep === 3 && (
+          <div className="crt-empty">
+            <h2>You have successfully placed the order</h2>
+            <button type="button" className="crt-btn" onClick={() => { dispatch(resetCoupon()); Navigate("/profile"); }}>
+              Go to profile for orders
+            </button>
+          </div>
+        )}
+
+        {/* one popup for the whole cart; it used to be rendered once per row */}
         <Modal
-          title={isEdit ? "Edit Address" : "Add Address"}
+          title="Pre-booking products"
+          destroyOnClose
+          onCancel={() => setPrebookingModel(false)}
+          open={prebookingModel}
+          footer={[
+            <Button key="submit" type="primary" style={{ backgroundColor: "#c2255c" }} onClick={handlePrebooking}>
+              Pre-book
+            </Button>,
+          ]}
+        >
+          {prebookingarray?.length > 0 ? (
+            prebookingarray.map((item, index) => (
+              <div key={index} className="crt-prebook">
+                <p><strong>{item.itemname}</strong></p>
+                <p>You have entered: {item.Totalstockneed} pieces</p>
+                <p>Current stock available: {item.stock}</p>
+                {item.pre_book_eligible && <p>Pre-booking up to: {item.pre_book_quantity}</p>}
+                <p>{item.pre_book_eligible ? "Eligible for pre-booking" : "Not eligible for pre-booking"}</p>
+                {item.pre_book_eligible && item.Totalstockneed > item.pre_book_quantity + item.stock && (
+                  <p className="crt-warn">
+                    Shortage for pre-booking:{" "}
+                    {item.Totalstockneed > item.pre_book_quantity ? item.Totalstockneed - item.pre_book_quantity : 0}{" "}
+                    pieces
+                  </p>
+                )}
+                <p><strong>Note:</strong> Pre-booking orders are delivered within 20-25 days.</p>
+              </div>
+            ))
+          ) : (
+            <p>No items available for pre-booking.</p>
+          )}
+        </Modal>
+
+        <AddressModal
+          form={form}
+          isEdit={isEdit}
           open={isModalVisible}
           onOk={handleOk}
-          onCancel={() => setIsModalVisible(false)}
+          onCancel={() => {
+            setIsModalVisible(false);
+            setIsEdit(false);
+            form.resetFields();
+          }}
           confirmLoading={adressLoading}
-        >
-          {/* Here In This Model I need to Add The Number */}
-
-          {/* problems I Am facing Issues showing the Number of the prevous Addresses */}
-
-          <Form form={form} layout="vertical">
-            <Form.Item
-              name="address"
-              label="Address"
-              rules={[{ required: true, message: "Please input the address!" }]}
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              name="city"
-              label="City"
-              rules={[{ required: true, message: "Please input the city!" }]}
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              name="state"
-              label="State"
-              rules={[{ required: true, message: "Please input the state!" }]}
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              name="pincode"
-              label="Pincode"
-              rules={[{ required: true, message: "Please input the pincode!" }]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item
-              name="country_no"
-              label="country code"
-              rules={[
-                { required: true, message: "Please select your country code!" },
-              ]}
-              style={{ margin: 0, width: "200px" }}
-            >
-              <Select placeholder="Country Code">
-                {countryCodes.map(({ code }) => (
-                  <Select.Option key={code} value={code}>
-                    {code}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-            <Form.Item
-              name="phone_no"
-              label="Phone Number"
-              rules={[
-                { required: true, message: "Please input your phone number!" },
-                {
-                  validator: (_, value) => {
-                    if (!value || value.length !== 10) {
-                      return Promise.reject(
-                        "Phone number must be exactly 10 digits!"
-                      );
-                    }
-                    return Promise.resolve();
-                  },
-                },
-              ]}
-              style={{ margin: 0 }}
-            >
-              <Input placeholder="Phone Number" />
-            </Form.Item>
-          </Form>
-        </Modal>
+        />
 
         <Modal
           title={
@@ -1905,7 +1201,7 @@ const Cart = () => {
             <p>No items available for No-Stock.</p>
           )}
         </Modal>
-      </div>
+      </main>
 
       {phonepeUrlLoading && (
         <div className="payment-redirect-overlay">

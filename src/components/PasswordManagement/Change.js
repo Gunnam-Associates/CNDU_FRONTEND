@@ -29,7 +29,7 @@ const ResetPasswordForm = () => {
         
         if (response.error) {
             // Handle error from the API
-            message.error(response.error.message || "Failed to change password");
+            message.error(response.payload || "Failed to change password");
         } else {
             message.success("Password changed successfully!");
             navigate("/success"); // or wherever you want to navigate
