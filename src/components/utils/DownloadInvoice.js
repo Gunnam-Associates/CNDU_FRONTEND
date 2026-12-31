@@ -1,9 +1,11 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { Button, message } from "antd";
 import { PrinterOutlined } from "@ant-design/icons";
 
 const PrintInvoiceButton = ({ orderId }) => {
 	const API_BASE_URL = process.env.REACT_APP_API_URL;
+	const { access_token } = useSelector((state) => state.auth);
 
 	const handlePrintInvoice = async () => {
 		if (!orderId) {
@@ -18,6 +20,7 @@ const PrintInvoiceButton = ({ orderId }) => {
 					method: "GET",
 					headers: {
 						"Content-Type": "application/json",
+						Authorization: `Bearer ${access_token}`,
 					},
 				}
 			);

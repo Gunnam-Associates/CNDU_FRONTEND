@@ -1,5 +1,6 @@
 // src/store/couponSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { fetchCartItems } from "./cartSlice";
 
 // ─── Async Thunks ──────────────────────────────────────────────────────────────
 
@@ -26,7 +27,7 @@ export const validateCoupon = createAsyncThunk(
 
 export const applyCoupon = createAsyncThunk(
   "coupon/apply",
-  async ({ apiurl, access_token, code, payment_method }, { rejectWithValue }) => {
+  async ({ apiurl, access_token, code, payment_method }, { dispatch, rejectWithValue }) => {
     try {
       const res = await fetch(`${apiurl}/coupons/apply/`, {
         method: "POST",
@@ -38,6 +39,7 @@ export const applyCoupon = createAsyncThunk(
       });
       const data = await res.json();
       if (!res.ok) return rejectWithValue(data);
+      dispatch(fetchCartItems({ apiurl, access_token }));
       return { ...data, code };
     } catch (err) {
       return rejectWithValue({ message: "Network error. Please try again." });
@@ -47,7 +49,7 @@ export const applyCoupon = createAsyncThunk(
 
 export const removeCoupon = createAsyncThunk(
   "coupon/remove",
-  async ({ apiurl, access_token }, { rejectWithValue }) => {
+  async ({ apiurl, access_token }, { dispatch, rejectWithValue }) => {
     try {
       const res = await fetch(`${apiurl}/coupons/remove/`, {
         method: "POST",
@@ -58,6 +60,7 @@ export const removeCoupon = createAsyncThunk(
       });
       const data = await res.json();
       if (!res.ok) return rejectWithValue(data);
+      dispatch(fetchCartItems({ apiurl, access_token }));
       return data;
     } catch (err) {
       return rejectWithValue({ message: "Network error. Please try again." });
