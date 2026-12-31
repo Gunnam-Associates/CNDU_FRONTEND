@@ -65,14 +65,17 @@ const UpdateProduct = () => {
       //   console.log("quantity", color.pre_book_quantity);
       // });
       const initialColors = singleproduct.product_colors?.map((color) => ({
+        id: color.id,
         color_id: color.color.id,
         stock_quantity: color.stock_quantity,
+        original_stock_quantity: color.stock_quantity,
         price: color.price,
         color_discounted_amount_each: color.color_discounted_amount_each,
         size: color.size,
         priority: color.priority,
         pre_book_eligible: color.pre_book_eligible,
         pre_book_quantity: color.pre_book_quantity,
+        original_pre_book_quantity: color.pre_book_quantity,
 
         images: color.images.map((image) => ({
           uid: image.id,
@@ -153,6 +156,7 @@ const UpdateProduct = () => {
     setColorFields([
       ...colorFields,
       {
+        id: null,
         color_id: null,
         stock_quantity: 0,
         price: 0,
@@ -220,14 +224,17 @@ const UpdateProduct = () => {
           });
 
           return {
+            id: color.id || null,
             color_id: color.color_id,
             stock_quantity: color.stock_quantity,
+            original_stock_quantity: color.original_stock_quantity ?? null,
             price: color.price,
             color_discounted_amount_each: color.color_discounted_amount_each,
             size: color.size,
             priority: color.priority,
             pre_book_eligible: color.pre_book_eligible,
             pre_book_quantity: color.pre_book_quantity,
+            original_pre_book_quantity: color.original_pre_book_quantity ?? null,
             existing_image_ids: existing_image_ids, // Send existing IDs to backend
           };
         })
