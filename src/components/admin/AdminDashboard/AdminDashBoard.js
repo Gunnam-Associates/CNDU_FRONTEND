@@ -67,6 +67,7 @@ const AdminDashBoard = () => {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${access_token}`,
         },
       });
       if (!response.ok) {

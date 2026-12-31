@@ -27,38 +27,52 @@ const PhonepeStatus = () => {
   console.log("Marchant Transaction ID:", marchant_trx_id);
 
   useEffect(() => {
-    handlePhonepeStatus();
-  }, [marchant_trx_id]);
+    let isMounted = true;
+    let pollTimer = null;
+    let attempts = 0;
+    const maxAttempts = 15;
 
-  const handlePhonepeStatus = async () => {
-    try {
-      SetLoading(true);
-      const response = await fetch(`${apiurl}/payment/status/check/`, {
-        method: "POST", // or 'GET' depending on the API specs
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-        body: JSON.stringify({
-          marchant_trx_id, // send the transaction ID in the body
-        }),
-      });
+    const pollStatus = async (showSpinner) => {
+      try {
+        if (showSpinner) SetLoading(true);
+        const response = await fetch(`${apiurl}/payment/status/check/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${access_token}`,
+          },
+          body: JSON.stringify({
+            marchant_trx_id,
+          }),
+        });
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch payment status");
+        if (!response.ok) {
+          throw new Error("Failed to fetch payment status");
+        }
+        const resData = await response.json();
+        if (!isMounted) return;
+        SetData(resData);
         SetLoading(false);
+
+        const code = resData?.payment_record?.code;
+        const isTerminal = code === "PAYMENT_SUCCESS" || errors.includes(code);
+        if (!isTerminal && attempts < maxAttempts) {
+          attempts += 1;
+          pollTimer = setTimeout(() => pollStatus(false), 4000);
+        }
+      } catch (error) {
+        if (isMounted) SetLoading(false);
+        console.error("Error fetching payment status:", error);
       }
-      SetLoading(false);
-      const data = await response.json();
-      console.log("data",data)
-      SetData(data);
-      console.log("Payment status response data:", data);
-      // Handle the response data here, like updating the state or UI
-    } catch (error) {
-      SetLoading(false);
-      console.error("Error fetching payment status:", error);
-    }
-  };
+    };
+
+    pollStatus(true);
+
+    return () => {
+      isMounted = false;
+      if (pollTimer) clearTimeout(pollTimer);
+    };
+  }, [marchant_trx_id]);
 
   if (loading) {
     return (
